@@ -1,6 +1,6 @@
 // A costume is in your way. Works out what each way past it would cost tonight: the rounds, the gap, the hiding place.
 import { COSTUMES } from '../data/costumes.js';
-import { HIDEOUTS, frontOf } from '../data/hideouts.js';
+import { HIDEOUT, HIDEOUTS, frontOf } from '../data/hideouts.js';
 import { ROOM } from '../data/rooms.js';
 import { far, turnGap, yawTo } from '../base/measure.js';
 import { canSee } from '../rooms/line-of-sight.js';
@@ -8,11 +8,16 @@ import { SOLIDS } from '../rooms/standing-things.js';
 import { walkingDistance } from '../rooms/door-graph.js';
 import { countOf } from '../items/bag.js';
 import { gripOf } from '../extras/grab.js';
-import { belief } from '../hunter/memory.js';
+import { belief, SURE } from '../hunter/memory.js';
+import { spotsToSearch } from '../hunter/choose-search-spot.js';
+import { wouldHeedWhistle } from '../hunter/hunt.js';
 
 const IN_THE_WAY = 6.5;
 const SHOULDERS = 0.35;
 const RUN_FOR_IT = 14;
+/** A lie about a place at your elbow only brings it to you; one across the house it will not walk for. */
+const LIE_AT_LEAST = 5;
+const LIE_AT_MOST = 30;
 
 /** The costume that stands before you, if one does. */
 export function inYourWay(state) {
@@ -65,6 +70,18 @@ function gapWords(wide, needed) {
   return wide < 0.1 ? 'THERE IS NO GAP' : `${wide.toFixed(1)} M IS TOO NARROW`;
 }
 
+/** A lie it would swallow now: a place it is sure of, far enough from you to matter, and a whistle it would follow. */
+export function lieToTell(state) {
+  const { player } = state;
+  if (!wouldHeedWhistle(state)) return null;
+  const id = spotsToSearch(state, player).find((spot) => belief(state, `hide:${spot}`) >= SURE);
+  if (!id) return null;
+  const place = HIDEOUT[id];
+  const metres = walkingDistance(state, player, { room: place.room, ...frontOf(place) }, 'player');
+  if (metres < LIE_AT_LEAST || metres > LIE_AT_MOST) return null;
+  return { id, metres, text: `IT IS SURE OF THE ${place.short}, ${Math.round(metres)} M OFF` };
+}
+
 export function waysPast(state) {
   const blocking = inYourWay(state);
   if (!blocking) return null;
@@ -80,5 +97,6 @@ export function waysPast(state) {
     shoot: { rounds: extra.shots, enough: state.hasGun && countOf(state, 'live') >= extra.shots, text: `${extra.shots} ROUND${extra.shots > 1 ? 'S' : ''}, AND IT WEARS ${name}` },
     slip: { wide: beside.wide, clear: beside.wide >= gapNeeded(extra.kind), beside, text: gapWords(beside.wide, gapNeeded(extra.kind)) },
     hide: hide && { id: hide.place.id, known, text: known ? `IT KNOWS THIS ${hide.place.short}` : `THE ${hide.place.short} IS NEW TO IT` },
+    lie: lieToTell(state),
   };
 }

@@ -6,7 +6,7 @@ import { chance } from '../base/random.js';
 import { walkToward } from '../rooms/walk-route.js';
 import { roomMiddle, walkingDistance } from '../rooms/door-graph.js';
 import { ROOMS } from '../data/rooms.js';
-import { makeNoise } from '../sound/noise-travel.js';
+import { makeNoise, LOUD } from '../sound/noise-travel.js';
 import { belief, doubt, learn } from './memory.js';
 import { seesYou, hearsYou } from './senses.js';
 import { spotsToSearch } from './choose-search-spot.js';
@@ -211,6 +211,17 @@ export function stepHunter(state, dt) {
     if (go(state, hunter.refuge, dt) < 1.5 || state.t - hunter.since > 40) hunter.waited += dt;
     if (hunter.waited > QUIET) turnTo(state, 'roam');
   }
+}
+
+/** Whether a whistle from where you stand would be heard and followed now: it is not hunting you or watching you, it
+ * is not stunned or heading off heedless, and the sound would carry to it. The same tests `stepHunter` makes. */
+export function wouldHeedWhistle(state) {
+  const { hunter, player } = state;
+  if (!hunter.on || hunter.stun > 0 || !DISTRACTED.includes(hunter.mood)) return false;
+  if (hunter.mood === 'withdraw' && state.t - hunter.since < HEEDLESS) return false;
+  if (seesYou(state)) return false;
+  const whistle = { kind: 'whistle', loud: LOUD.whistle, room: player.room, x: player.x, z: player.z };
+  return hearsYou({ ...state, noises: [whistle] }) !== null;
 }
 
 export const isHunting = (state) => state.hunter.on && ['chase', 'search', 'cutoff'].includes(state.hunter.mood);
