@@ -113,12 +113,15 @@ function drawMarks(pen, state, frame) {
     pen.fillStyle = INK.bone;
     pen.fillRect(x - 6, y - 3, 12, 6);
   }
+  const eyes = [];
   for (const h of HIDEOUTS) {
     const known = belief(state, `hide:${h.id}`);
     if (!known) continue;
     const p = spot(h.room, h.x, h.z, frame);
     eye(pen, p.x, p.y - 18, known > 1 ? 19 : 15, known > 1);
+    eyes.push({ x: p.x, y: p.y - 18 });
   }
+  return eyes;
 }
 
 function drawSide(pen, state, x, high) {
@@ -150,17 +153,60 @@ export function drawHouseMap(pen, state, wide, high) {
   drawRoof(pen, frame);
   drawRooms(pen, state, frame);
   drawRoute(pen, state, frame);
-  drawMarks(pen, state, frame);
-  const you = spot(state.player.room, state.player.x, state.player.z, frame);
-  pen.fillStyle = INK.bone;
+  drawYou(pen, spot(state.player.room, state.player.x, state.player.z, frame), drawMarks(pen, state, frame));
+  drawSide(pen, state, wide - SIDE - 24, high);
+}
+
+const ASIDE = [0, -64, 64, -110, 110];
+
+/** The first place beside you where the disc covers no eye. */
+function clearOf(at, eyes) {
+  const x = ASIDE.map((d) => at.x + d).find((x) => eyes.every((e) => Math.hypot(e.x - x, e.y - (at.y - 30)) > 56));
+  return x ?? at.x;
+}
+
+/** You, in a black disc ringed in bone with YOU on a tag: no shape or colour of it is shared with the red eyes. */
+function drawYou(pen, at, eyes) {
+  const x = clearOf(at, eyes);
+  const y = at.y - 30;
+  const r = 30;
   pen.strokeStyle = INK.black;
-  pen.lineWidth = 4;
+  pen.lineWidth = 9;
   pen.beginPath();
-  pen.moveTo(you.x, you.y + 8);
-  pen.lineTo(you.x - 15, you.y - 26);
-  pen.lineTo(you.x + 15, you.y - 26);
-  pen.closePath();
+  pen.moveTo(x, y);
+  pen.lineTo(at.x, at.y);
+  pen.stroke();
+  pen.strokeStyle = INK.bone;
+  pen.lineWidth = 4;
+  pen.stroke();
+  pen.fillStyle = INK.black;
+  pen.strokeStyle = INK.bone;
+  pen.lineWidth = 5;
+  pen.beginPath();
+  pen.arc(x, y, r, 0, 7);
   pen.fill();
   pen.stroke();
-  drawSide(pen, state, wide - SIDE - 24, high);
+  pen.fillStyle = INK.bone;
+  pen.beginPath();
+  pen.arc(x, y - 13, 6.5, 0, 7);
+  pen.fill();
+  pen.beginPath();
+  pen.moveTo(x - 9, y - 5);
+  pen.lineTo(x + 9, y - 5);
+  pen.lineTo(x + 6, y + 8);
+  pen.lineTo(x + 8, y + 22);
+  pen.lineTo(x + 3, y + 22);
+  pen.lineTo(x, y + 11);
+  pen.lineTo(x - 3, y + 22);
+  pen.lineTo(x - 8, y + 22);
+  pen.lineTo(x - 6, y + 8);
+  pen.closePath();
+  pen.fill();
+  const tag = { w: 66, h: 34 };
+  pen.fillStyle = INK.bone;
+  pen.fillRect(x - tag.w / 2, y - r - tag.h - 4, tag.w, tag.h);
+  pen.strokeStyle = INK.black;
+  pen.lineWidth = 3;
+  pen.strokeRect(x - tag.w / 2, y - r - tag.h - 4, tag.w, tag.h);
+  write(pen, 'YOU', x, y - r - 11, { size: 28, color: INK.black, align: 'center' });
 }
