@@ -11,7 +11,7 @@ const ASIDE = 0.62;
 const AIMED = { back: 1.2, aside: 0.5 };
 const ROOM_TO_SPARE = 0.22;
 const TIGHT = 0.42;
-export const FIELD_OF_VIEW = 0.98;
+export const FIELD_OF_VIEW = 0.9;
 
 export const newCamera = () => ({ back: BACK, aside: ASIDE, side: 1, lift: 1.58, eye: [0, 1.6, 0], forward: [1, 0, 0], room: 'foyer' });
 

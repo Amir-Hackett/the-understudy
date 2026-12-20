@@ -51,7 +51,8 @@ export function pathInRoom(id, x, z, tx, tz, cost = null) {
   const start = nearestOpen(grid, x, z);
   const goal = nearestOpen(grid, tx, tz);
   const from = new Int32Array(grid.open.length).fill(-1);
-  const spent = new Float32Array(grid.open.length).fill(Infinity);
+  const spent = new Float64Array(grid.open.length).fill(Infinity); // not 32 bits: a total that rounds up would look cheaper for ever
+  const done = new Uint8Array(grid.open.length);
   const open = [[0, start]];
   const gx = goal % grid.wide;
   const gz = Math.floor(goal / grid.wide);
@@ -63,6 +64,8 @@ export function pathInRoom(id, x, z, tx, tz, cost = null) {
     open[best] = open[open.length - 1];
     open.pop();
     if (at === goal) break;
+    if (done[at]) continue;
+    done[at] = 1;
     const cx = at % grid.wide;
     const cz = Math.floor(at / grid.wide);
     for (const [sx, sz, len] of STEPS) {

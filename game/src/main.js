@@ -35,7 +35,7 @@ function run() {
 
   const replay = REPLAYS[asked.get('replay')];
   if (replay) {
-    house.showReplay((eachStep) => playTo(replay, eachStep), replay.screen, replay.firstMeeting);
+    house.showReplay((eachStep) => playTo(replay, eachStep), replay.screen);
     paint();
     window.replayReady = true;
     return;

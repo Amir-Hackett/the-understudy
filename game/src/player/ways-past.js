@@ -60,6 +60,11 @@ export function nearestHideout(state) {
   return best;
 }
 
+function gapWords(wide, needed) {
+  if (wide >= needed) return `A GAP OF ${wide.toFixed(1)} M`;
+  return wide < 0.1 ? 'THERE IS NO GAP' : `${wide.toFixed(1)} M IS TOO NARROW`;
+}
+
 export function waysPast(state) {
   const blocking = inYourWay(state);
   if (!blocking) return null;
@@ -73,7 +78,7 @@ export function waysPast(state) {
     gap,
     title: `${name}, ${gap.toFixed(1)} M`,
     shoot: { rounds: extra.shots, enough: state.hasGun && countOf(state, 'live') >= extra.shots, text: `${extra.shots} ROUND${extra.shots > 1 ? 'S' : ''}, AND IT WEARS ${name}` },
-    slip: { wide: beside.wide, clear: beside.wide >= gapNeeded(extra.kind), beside, text: beside.wide >= gapNeeded(extra.kind) ? `A GAP OF ${beside.wide.toFixed(1)} M` : `${Math.max(0, beside.wide).toFixed(1)} M IS TOO NARROW` },
+    slip: { wide: beside.wide, clear: beside.wide >= gapNeeded(extra.kind), beside, text: gapWords(beside.wide, gapNeeded(extra.kind)) },
     hide: hide && { id: hide.place.id, known, text: known ? `IT KNOWS THIS ${hide.place.short}` : `THE ${hide.place.short} IS NEW TO IT` },
   };
 }

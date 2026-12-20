@@ -8,11 +8,14 @@ import { testPlayer, newMind } from './test-player.js';
 /** A costume of this kind stands lit, within so many metres. */
 const standsBefore = (state, kind, metres) => state.extras.some((e) => e.kind === kind && e.room === state.player.room && e.mood !== 'gone' && Math.hypot(e.x - state.player.x, e.z - state.player.z) < metres && inBeam(state, e));
 
+/** The Understudy has come to a doorway beyond it and put a hand on the frame. */
+const watchedFromADoor = ({ hunter }) => hunter.mood === 'lookon' && hunter.waited > 0.75;
+
 export const REPLAYS = {
-  corridor: { billing: 'evening', memory: 'nothing', seed: 1, stop: (state) => state.act === 2 && state.player.room === 'corridor' && state.player.torch && standsBefore(state, 'gown', 4) },
-  chorus: { billing: 'evening', memory: 'nothing', seed: 1, stop: (state) => state.act === 3 && state.player.room === 'auditorium' },
+  corridor: { billing: 'evening', memory: 'nothing', seed: 48, habits: { careful: 4.2 }, stop: (state) => state.player.room === 'corridor' && watchedFromADoor(state) && standsBefore(state, 'gown', 3.65) },
+  chorus: { billing: 'matinee', memory: 'nothing', seed: 23, habits: { darkIn: 'auditorium' }, stop: (state) => state.t >= 493.99 },
   house: { billing: 'evening', memory: 'nothing', seed: 1, stop: (state) => state.act === 4, screen: 'house' },
-  playbill: { billing: 'evening', memory: 'nothing', seed: 3, stop: (state) => state.phase === 'dead' },
+  playbill: { billing: 'evening', memory: 'doors', seed: 84, habits: { stubborn: true }, stop: (state) => state.phase === 'dead' },
   street: { billing: 'evening', memory: 'nothing', seed: 1, stop: (state) => state.phase === 'escaped' },
 };
 

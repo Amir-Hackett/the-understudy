@@ -11,7 +11,7 @@ export const BILLINGS = [
 
 export const MEMORIES = [
   { id: 'nothing', name: 'IT KNOWS NOTHING', taught: [] },
-  { id: 'places', name: 'IT KNOWS YOUR HIDING PLACES', taught: ['hide:robe1', 'hide:trunk2', 'hide:chest', 'hide:pitrail'] },
+  { id: 'places', name: 'IT KNOWS YOUR HIDING PLACES', taught: ['hide:linen', 'hide:robe1', 'hide:trunk2', 'hide:chest', 'hide:pitrail'] },
   { id: 'doors', name: 'IT KNOWS YOUR DOORS', taught: ['door:dock', 'door:under', 'stair:backstair', 'stair:grandstair'] },
   { id: 'tricks', name: 'IT KNOWS YOUR TRICKS', taught: ['fight:shot', 'fight:leg', 'fight:flash', 'light:beam'] },
 ];

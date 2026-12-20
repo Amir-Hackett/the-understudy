@@ -1,5 +1,4 @@
 // The house's own machinery under your hand: which machine answers, and what the prompt says about it.
-import { COSTUMES } from '../data/costumes.js';
 import { countOf, takeOut } from '../items/bag.js';
 import { makeNoise, LOUD } from '../sound/noise-travel.js';
 import { dropChandelier, crowdBeneath, CROWD_WANTED } from './chandelier.js';
@@ -45,5 +44,3 @@ export const machineWords = (state, machine) => WORDS[machine.kind](state, machi
 export function workMachine(state, machine) {
   if (machineWords(state, machine)) WORK[machine.kind](state, machine);
 }
-
-export const canFallOn = (extra) => !['down', 'gone', 'bow'].includes(extra.mood) && Boolean(COSTUMES[extra.kind]);

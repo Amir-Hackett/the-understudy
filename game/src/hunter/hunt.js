@@ -51,7 +51,8 @@ function startChase(state) {
 }
 
 function beginSearch(state, around) {
-  turnTo(state, 'search', { spots: spotsToSearch(state, around), around, looks: 2, opening: 0 });
+  const { room, x, z } = around; // the spot and not the one who stood there: the show has to stay plain enough to save
+  turnTo(state, 'search', { spots: spotsToSearch(state, around), around: { room, x, z }, looks: 2, opening: 0 });
 }
 
 function chase(state, dt) {

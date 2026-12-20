@@ -1,6 +1,7 @@
-// The first time in an act that a kind of costume stands in your way, time drags, long enough to read your choices.
+// The first time in an act that a kind of costume stands in your way, time drags, long enough to read your choices. It
+// drags once more the first time the Understudy stands in a doorway behind one and watches what you will do.
 
-const DRAG_SECONDS = 2.6;
+const DRAG_SECONDS = 4;
 const DRAG = 0.22;
 
 export const newMeetings = () => ({ met: {}, until: 0 });
@@ -8,7 +9,8 @@ export const newMeetings = () => ({ met: {}, until: 0 });
 export function meet(meetings, state, ways, now) {
   if (!ways || state.act < 2) return;
   const extra = state.extras.find((e) => e.id === ways.extra);
-  const key = `${state.act}:${extra.kind}`;
+  const watched = state.hunter.mood === 'lookon' && state.hunter.waited > 0.2;
+  const key = `${state.act}:${watched ? 'watched' : extra.kind}`;
   if (meetings.met[key]) return;
   meetings.met[key] = true;
   meetings.until = now + DRAG_SECONDS;

@@ -1,14 +1,14 @@
 // The running of the house: which screen is up, what the keys do on it, and the fixed beat the show is played at.
+import { stepShow, STEP } from './step.js';
+import { newShow } from './new-show.js';
 import { BILLINGS, MEMORIES } from '../data/billings.js';
 import { waysPast } from '../player/ways-past.js';
 import { meet, meeting, newMeetings, pace } from '../player/first-meeting.js';
+import { makeMoments } from './keep-moments.js';
+import { savedShow, saveShow } from './save-show.js';
 import { followShoulder, newCamera } from '../render/shoulder-camera.js';
 import { makePrompter } from '../ui/prompter.js';
 import { accountOf } from './account.js';
-import { makeMoments } from './keep-moments.js';
-import { newShow } from './new-show.js';
-import { savedShow, saveShow } from './save-show.js';
-import { stepShow, STEP } from './step.js';
 
 const LONGEST_FRAME = 0.1;
 /** After the first meeting the choices come up only when a costume is this close. */
@@ -42,6 +42,13 @@ export function openHouse({ controls, sound }) {
     }
     if (state.phase === 'dead') Object.assign(view, { screen: 'dead', account: accountOf(state, moments) });
     if (state.phase === 'escaped') view.screen = 'escaped';
+  }
+
+  /** What stands in the way, whether it is the first time, and whether the choices come up. */
+  function lookAhead(state) {
+    const ways = waysPast(state);
+    meet(meetings, state, ways, clock);
+    view.ways = ways && (ways.gap < CLOSE || meeting(meetings, clock)) ? ways : null;
   }
 
   const again = () => raise(newShow({ billing: view.state.billing, memory: view.state.memoryId, seed: view.state.seed + 1 }));
@@ -79,16 +86,18 @@ export function openHouse({ controls, sound }) {
     view,
     raise,
     /** Carries on from a show the test player has played, with everything a person's show would have kept. */
-    showReplay(play, screen, firstMeeting = false) {
+    showReplay(play, screen) {
       moments.clear();
       view.prompter.clear();
+      meetings = newMeetings();
+      clock = 0;
       const { state, mind } = play((s, dt) => {
+        clock += dt / pace(meetings, clock);
         afterStep(s, dt);
         followShoulder(view.camera, s, dt);
+        if (s.phase === 'play') lookAhead(s);
       });
-      const found = state.phase === 'play' ? waysPast(state) : null;
-      const ways = found && (firstMeeting || found.gap < CLOSE) ? found : null;
-      Object.assign(view, { state, ways, meeting: firstMeeting, screen: screen ?? (state.phase === 'play' ? 'play' : view.screen) });
+      Object.assign(view, { state, meeting: meeting(meetings, clock), screen: screen ?? (state.phase === 'play' ? 'play' : view.screen) });
       controls.face(state.player.yaw, state.player.pitch);
       return mind;
     },
@@ -97,11 +106,7 @@ export function openHouse({ controls, sound }) {
       for (const tap of controls.taps()) KEYS[view.screen][tap]?.();
       if (view.screen === 'play') {
         stepAll(dt);
-        if (view.screen === 'play') {
-          const ways = waysPast(view.state);
-          meet(meetings, view.state, ways, clock);
-          view.ways = ways && (ways.gap < CLOSE || meeting(meetings, clock)) ? ways : null;
-        }
+        if (view.screen === 'play') lookAhead(view.state);
       } else controls.forget();
       view.meeting = meeting(meetings, clock);
       followShoulder(view.camera, view.state, dt);
