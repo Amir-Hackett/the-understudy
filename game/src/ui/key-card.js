@@ -1,4 +1,5 @@
-// Every key in the house on one card: shown at the interval, and the short form kept in the prompt book.
+// Every key in the house on one card, shown at the interval (P or Esc). The short form is kept in the prompt book, and
+// the title names the one most missed: the revolver is raised with the right mouse button or X before a click fires it.
 import { INK, paper, write } from './ink.js';
 
 export const KEYS_IN_FULL = [
