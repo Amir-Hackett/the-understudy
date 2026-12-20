@@ -12,6 +12,8 @@ const AIMED = { back: 1.2, aside: 0.5 };
 const ROOM_TO_SPARE = 0.22;
 const TIGHT = 0.42;
 export const FIELD_OF_VIEW = 0.9;
+/** Hidden, you put one eye to the gap: the view narrows, and what is across the room comes nearer. */
+const PEEK = 0.42;
 
 export const newCamera = () => ({ back: BACK, aside: ASIDE, side: 1, lift: 1.58, eye: [0, 1.6, 0], forward: [1, 0, 0], room: 'foyer' });
 
@@ -44,8 +46,9 @@ export function followShoulder(camera, state, dt) {
     const place = HIDEOUT[player.hiding];
     const front = frontOf(place, 0.42);
     const eye = [front.x, ROOM[place.room].y + 1.15, front.z];
-    return Object.assign(camera, { eye, forward, room: place.room });
+    return Object.assign(camera, { eye, forward, room: place.room, fov: PEEK });
   }
+  camera.fov = FIELD_OF_VIEW;
   const want = player.aiming ? AIMED : { back: BACK, aside: ASIDE };
   const ease = Math.min(1, dt * 9);
   const toSide = (n) => look(state, player.room, player.x, player.z, -s * n, c * n, want.aside + ROOM_TO_SPARE);

@@ -10,7 +10,7 @@ export const AIM_LINE = 'HOLD RIGHT MOUSE OR X TO AIM. CLICK TO FIRE';
 
 const LINES = {
   learned: (c) => [c.belief > 1 ? 'IT IS SURE' : 'IT HAS LEARNED', saidAloud(c.habit, c.belief), true],
-  fooled: (c) => ['YOU FOOLED IT', `${wordsFor(c.habit).name}: IT LOOKED, AND YOU WERE NOT THERE`, false],
+  fooled: (c) => ['YOU FOOLED IT', `${wordsFor(c.habit).name}: IT LOOKED, AND YOU WERE NOT THERE`, false, `YOU FOOLED IT. IT LOOKED IN ${wordsFor(c.habit).name}`],
   wears: (c) => [`IT PUT ON ${COSTUMES[c.kind].name}`, COSTUMES[c.kind].gives, true],
   barred: (c) => ['IT HAS BARRED A DOOR', `${DOOR[c.door].name}: YOU USED IT TOO OFTEN`, true],
   moved: (c) => ['IT KNOWS WHAT YOU LOOK FOR', `${WORDS[c.kind]}: MOVED TO A PLACE WHERE YOU HIDE`, true],

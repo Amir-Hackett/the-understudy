@@ -33,13 +33,14 @@ function hand(parts, at, way, spread) {
 
 /** `grip` is a point on a door frame, in its own space, when it stands in a doorway. */
 export function poseUnderstudy(parts, costumes, hunter, t, grip) {
-  const moving = ['chase', 'search', 'roam', 'listen', 'cutoff', 'withdraw', 'lookon'].includes(hunter.mood) && hunter.stun <= 0 && !(hunter.waited > 0) ? 1 : 0;
+  const prying = hunter.stun <= 0 && ((hunter.mood === 'search' && hunter.opening > 0) || hunter.mood === 'puzzled') ? 1 : 0;
+  const moving = ['chase', 'search', 'roam', 'listen', 'cutoff', 'withdraw', 'lookon'].includes(hunter.mood) && hunter.stun <= 0 && !(hunter.waited > 0) && !prying ? 1 : 0;
   const chasing = hunter.mood === 'chase' && moving;
   const fallen = hunter.stun > 0 ? Math.min(1, hunter.stun) : 0;
   const bowing = hunter.mood === 'finale' ? 0.5 + 0.5 * Math.sin(t * 0.7) : 0;
   const low = hunter.furniture ? 0.5 : 0;
   const hip = 1.28 - fallen * 0.5 - low * 0.7 + Math.abs(Math.sin(hunter.stride * 2.2)) * 0.03;
-  const lean = (chasing ? 0.34 : 0.14) + fallen * 0.5 + bowing * 0.9 + low * 0.6;
+  const lean = (chasing ? 0.34 : 0.14) + fallen * 0.5 + bowing * 0.9 + low * 0.6 + prying * 0.3;
   const trunk = tipped([0, hip, 0], lean, Math.sin(t * 0.6) * 0.04);
   const on = (p) => { const m = multiply(trunk, place(...p)); return [m[12], m[13], m[14]]; };
   const list = [{ mesh: parts.coat, m: trunk }, { mesh: parts.tails, m: trunk }];
@@ -54,8 +55,9 @@ export function poseUnderstudy(parts, costumes, hunter, t, grip) {
   for (const side of [-1, 1]) {
     const root = on([0, 0.66, side * 0.24]);
     const held = grip && Math.sign(grip[2] || 1) === side;
-    const tip = held ? grip : chasing ? [0.95, 1.5 + side * 0.12, side * 0.22] : [0.16 + Math.sin(hunter.stride * 2.2 + side) * 0.12 * moving, 0.82 - low * 0.3, side * 0.36];
-    const way = held ? [0.35, 0.75, -side * 0.55] : chasing ? [0.95, 0.2, 0] : [0.15, -0.98, 0];
+    const doors = [0.86, 1.5 + side * 0.12 + Math.sin(t * 3 + side) * 0.04, side * 0.46];
+    const tip = held ? grip : prying ? doors : chasing ? [0.95, 1.5 + side * 0.12, side * 0.22] : [0.16 + Math.sin(hunter.stride * 2.2 + side) * 0.12 * moving, 0.82 - low * 0.3, side * 0.36];
+    const way = held ? [0.35, 0.75, -side * 0.55] : prying ? [0.3, 0.9, side * 0.3] : chasing ? [0.95, 0.2, 0] : [0.15, -0.98, 0];
     list.push(...jointed([parts.upperArm, parts.lowerArm], root, tip, 0.56, 0.6, [-0.5, -0.4, side]), ...hand(parts, tip, way, 1));
   }
   return list.concat(worn(costumes, hunter, trunk, hip, crown));

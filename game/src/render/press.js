@@ -155,7 +155,7 @@ export function makePress(gl) {
     gl.uniform1f(at.uFlash, state.flash);
     gl.uniform1f(at.uSting, state.player.sting);
     gl.uniform1f(at.uOutline, outline);
-    const tall = Math.tan(FIELD_OF_VIEW / 2);
+    const tall = Math.tan((camera.fov ?? FIELD_OF_VIEW) / 2);
     const s = [view.raw[0], view.raw[4], view.raw[8]];
     const u = [view.raw[1], view.raw[5], view.raw[9]];
     gl.uniform3fv(at.uEye, camera.eye);
@@ -192,7 +192,7 @@ export function makePress(gl) {
     const list = drawList(state, house, figures, rooms, camera);
     const torch = torchNow(state);
     const raw = lookAlong(camera.eye, camera.forward);
-    const view = multiply(perspective(FIELD_OF_VIEW, width / height, NEAR, DISTANT), raw);
+    const view = multiply(perspective(camera.fov ?? FIELD_OF_VIEW, width / height, NEAR, DISTANT), raw);
     gl.enable(gl.DEPTH_TEST);
     castShadows(list, torch);
     lightScene(state, list, torch, view, camera.eye);

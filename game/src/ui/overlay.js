@@ -14,12 +14,22 @@ import { INK, write } from './ink.js';
 const PAGE = { wide: 1280, high: 800 };
 const HOOK_SHOWS = 7;
 
-function slats(pen, wide, high) {
+const SLAT = 22;
+const SLAT_EVERY = 260;
+const OPEN = 300;
+
+/** Thin slats with the middle left open to look through, and one large line under them. */
+function slats(pen, wide, high, prompter) {
   pen.fillStyle = INK.black;
-  for (let x = -20; x < wide; x += 190) pen.fillRect(x, 0, 92, high);
-  pen.fillRect(0, 0, wide, high * 0.14);
+  for (let x = wide / 2 + OPEN; x < wide + SLAT; x += SLAT_EVERY) {
+    pen.fillRect(x - SLAT / 2, 0, SLAT, high);
+    pen.fillRect(wide - x - SLAT / 2, 0, SLAT, high);
+  }
+  pen.fillRect(0, 0, wide, high * 0.06);
   pen.fillRect(0, high * 0.84, wide, high * 0.16);
-  write(pen, 'HIDDEN. E TO CLIMB OUT', wide / 2, high * 0.93, { size: 30, align: 'center', color: INK.bone });
+  const said = prompter.lines()[0];
+  if (said) write(pen, said[3] ?? said[0], wide / 2, high * 0.945, { size: 64, align: 'center', color: said[2] ? INK.red : INK.bone, fit: wide - 60 });
+  else write(pen, 'HIDDEN. E TO CLIMB OUT', wide / 2, high * 0.93, { size: 30, align: 'center', color: INK.bone });
 }
 
 export function makeOverlay(canvas) {
@@ -38,13 +48,13 @@ export function makeOverlay(canvas) {
     else if (screen === 'house') drawHouseMap(pen, state, wide, high);
     else if (screen === 'book') drawPromptBook(pen, state, wide, high);
     else {
-      if (state.player.hiding) slats(pen, wide, high);
+      if (state.player.hiding) slats(pen, wide, high, view.prompter);
       drawAim(pen, state, wide, high);
       const hook = view.meeting || state.t - state.actAt < HOOK_SHOWS || screen === 'paused';
       if (hook) drawHook(pen, wide);
       pen.save();
       if (hook) pen.translate(0, 160);
-      view.prompter.draw(pen, wide);
+      if (!state.player.hiding) view.prompter.draw(pen, wide);
       pen.restore();
       if (!state.player.hiding) drawReadoutsBelow(pen, state, wide, high, hook);
       if (view.ways && screen !== 'paused') drawWaysPast(pen, view.ways, wide, high);

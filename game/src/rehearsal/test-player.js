@@ -2,7 +2,8 @@
 // its replays are the ones the pictures are taken from.
 import { clamp, far, turnGap, turnToward, yawTo } from '../base/measure.js';
 import { ROOM } from '../data/rooms.js';
-import { HIDEOUT } from '../data/hideouts.js';
+import { HIDEOUT, HIDEOUTS, frontOf } from '../data/hideouts.js';
+import { nextLine } from '../acts/last-scene.js';
 import { countOf, placesUsed } from '../items/bag.js';
 import { atHand } from '../player/reach-for.js';
 import { inYourWay } from '../player/ways-past.js';
@@ -76,6 +77,14 @@ function mindTheBag(state, mind, controls) {
 function whileHidden(state, mind, controls) {
   const { player, hunter } = state;
   const sat = state.t - player.hidAt;
+  if (mind.watchOut && hunter.on && hunter.room === HIDEOUT[player.hiding].room) controls.yaw = turnToward(player.yaw, yawTo(player, hunter), 0.08);
+  const lying = mind.whistledFor && mind.whistledFor !== player.hiding;
+  if (lying && (sat > 20 || (sat > 3 && !['search', 'puzzled'].includes(hunter.mood)))) {
+    Object.assign(mind, { whistledFor: null, liedAt: state.t });
+    press(state, mind, controls, 'use');
+    return;
+  }
+  if (lying) return;
   const teaching = state.inLastScene && HIDEOUT[player.hiding].room === 'stage';
   if (teaching) {
     if (sat > 0.95) press(state, mind, controls, 'use');
@@ -84,6 +93,28 @@ function whileHidden(state, mind, controls) {
   const comingHere = hunter.mood === 'search' && hunter.spots[0] === player.hiding;
   const near = far(hunter, player) < 9 && Math.abs(hunter.y - player.y) < 3;
   if ((comingHere && !near) || (sat > 2 && !hunted(state) && !near) || sat > 45) press(state, mind, controls, 'use');
+}
+
+/** The other stage place nearest the one it is sure of: from inside it you can watch it look in the wrong one. */
+function coverFor(markId) {
+  const mark = HIDEOUT[markId];
+  return HIDEOUTS.filter((h) => h.room === 'stage' && h.id !== markId).sort((a, b) => Math.hypot(a.x - mark.x, a.z - mark.z) - Math.hypot(b.x - mark.x, b.z - mark.z))[0];
+}
+
+/** A liar, once it is sure: whistle from beside another hiding place, climb in, and watch it go to the one you taught. */
+function lieFromCover(state, mind, controls) {
+  const line = state.inLastScene && !state.showOver ? nextLine(state) : null;
+  if (!line || belief(state, `hide:${line.mark}`) < SURE || state.t - (mind.liedAt ?? -99) < 30) return false;
+  const cover = coverFor(line.mark);
+  const front = { room: 'stage', ...frontOf(cover, 0.85), look: cover, use: 'hide', id: cover.id, near: 0.5 };
+  const gap = Math.hypot(front.x - state.player.x, front.z - state.player.z);
+  if (gap < 0.6 && state.hunter.stun <= 0 && state.hunter.mood !== 'search' && !mind.whistledFor) {
+    mind.whistledFor = line.mark;
+    controls.press.whistle = true;
+    return true;
+  }
+  goTo(state, mind, mind.whistledFor ? front : { ...front, use: null }, controls);
+  return true;
 }
 
 /** The last scene: teach it the place, stand by the line, whistle, and wait for it to look. */
@@ -117,6 +148,7 @@ function decide(state, mind, controls) {
   }
   mindTheBag(state, mind, controls);
   if (atHand(state)?.mine) press(state, mind, controls, 'use');
+  if (mind.liar && lieFromCover(state, mind, controls)) return;
   const mark = nextMark(state);
   if (mark?.use === 'machine' && mark.look.kind === 'lever' && state.player.room === 'stage' && waitAtLine(state, mind, mark, controls)) return;
   const closeBy = hunter.on && hunter.stun <= 0 && hunter.mood !== 'finale' && hunter.room === player.room && far(hunter, player) < 6;
