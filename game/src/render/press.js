@@ -15,7 +15,10 @@ import { LIGHT_FRAGMENT, LIGHT_VERTEX, MOST_LAMPS, SHADOW_FRAGMENT, SHADOW_VERTE
 import { PRINT_FRAGMENT, PRINT_VERTEX } from './print-shader.js';
 import { FIELD_OF_VIEW } from './shoulder-camera.js';
 import { buildHouse } from './rooms/room-meshes.js';
-import { drawList } from './draw-list.js';
+import { drawList, beingSearched } from './draw-list.js';
+import { HIDEOUTS, frontOf } from '../data/hideouts.js';
+
+const WORK_LIGHT = { reach: 3.6, strength: 1.6 };
 import { roomsInView } from './rooms-in-view.js';
 
 const SPILL = 0.95;
@@ -85,11 +88,24 @@ export function makePress(gl) {
     }
   }
 
+  /** In the last scene a white work light hangs on each line, over its hiding place; the one the Understudy stands
+   * under is drawn. It lights the doors and leaves the back turned to you black. Only the picture uses it: the rules'
+   * lamps are in light/room-lamps.js. */
+  function workLight(state, joined) {
+    if (!state.inLastScene || !joined.includes('stage') || state.hunter.room !== 'stage') return null;
+    const mark = HIDEOUTS.find((h) => h.room === 'stage' && beingSearched(state, h));
+    if (!mark) return null;
+    const over = frontOf(mark, -0.1);
+    return { at: [over.x, ROOM.stage.y + 2.7, over.z, WORK_LIGHT.reach], ink: [WORK_LIGHT.strength, 0] };
+  }
+
   /** The lamps that reach a room; the house and the stage light each other while the iron curtain is up. */
   function lampsFor(state, room, eye, figure, spill) {
     const joined = !state.doors.proscenium.shut && ['auditorium', 'stage'].includes(room) ? ['auditorium', 'stage'] : [room];
     const near = LAMPS.filter((l) => joined.includes(l.room) && burning(state, l)).map((l) => ({ at: [l.x, l.y, l.z, l.reach], ink: [l.strength * state.lamps, l.red] }));
     if (spill && joined.includes(spill.room)) near.unshift(spill);
+    const work = workLight(state, joined);
+    if (work) near.unshift(work);
     near.unshift(figure === 'player' ? { at: [eye[0], eye[1] + 1.1, eye[2], 4.6], ink: [1.05, 0] } : { at: [eye[0], eye[1] + 1.4, eye[2], 10], ink: [0.34, 0] });
     return near.slice(0, MOST_LAMPS);
   }

@@ -14,17 +14,16 @@ import { INK, write } from './ink.js';
 const PAGE = { wide: 1280, high: 800 };
 const HOOK_SHOWS = 7;
 
-const SLAT = 22;
-const SLAT_EVERY = 260;
-const OPEN = 300;
+const SLAT = 24;
+const SLAT_EVERY = 320;
+/** One slat stands just left of the middle, so what you watch is half behind it. */
+const FIRST_SLAT = -150;
 
 /** Thin slats with the middle left open to look through, and one large line under them. */
 function slats(pen, wide, high, prompter) {
   pen.fillStyle = INK.black;
-  for (let x = wide / 2 + OPEN; x < wide + SLAT; x += SLAT_EVERY) {
-    pen.fillRect(x - SLAT / 2, 0, SLAT, high);
-    pen.fillRect(wide - x - SLAT / 2, 0, SLAT, high);
-  }
+  const first = wide / 2 + FIRST_SLAT;
+  for (let x = first - Math.ceil(first / SLAT_EVERY) * SLAT_EVERY; x < wide + SLAT; x += SLAT_EVERY) pen.fillRect(x - SLAT / 2, 0, SLAT, high);
   pen.fillRect(0, 0, wide, high * 0.06);
   pen.fillRect(0, high * 0.84, wide, high * 0.16);
   const said = prompter.lines()[0];

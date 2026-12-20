@@ -6,18 +6,19 @@ import { tube, ball, jointed, footfall } from './limbs.js';
 
 const ring = (y, rx, rz = rx, x = 0) => ({ y, rx, rz, x });
 const FINGERS = [-0.06, -0.02, 0.02, 0.06];
+/** Its gloves catch what light there is while it searches, so the red reads across a dark stage. */
+const GLOVES_GLOW = 0.55;
 
 export function understudyParts() {
   const coat = new Solid().loft([ring(0, 0.11, 0.14), ring(0.3, 0.13, 0.19), ring(0.62, 0.12, 0.25), ring(0.74, 0.07, 0.17), ring(0.8, 0.045, 0.055)], { sides: 10, pale: (i) => (i % 2 ? 0.3 : 0.2) });
   coat.box(0.1, 0.2, -0.05, 0.14, 0.7, 0.05, 0.95).box(0.125, 0.64, -0.07, 0.16, 0.7, 0.07, 1, 1);
-  const tails = new Solid();
-  for (const z of [-0.09, 0.09]) tails.box(-0.15, -0.72, z - 0.07, -0.1, 0.06, z + 0.07, 0.24);
+  const tail = new Solid().loft([ring(-0.8, 0.012, 0.024), ring(-0.42, 0.016, 0.038), ring(0, 0.02, 0.05)], { sides: 6, tone: 0.24 });
   const head = new Solid().loft([ring(-0.17, 0.045, 0.045, 0.02), ring(-0.08, 0.085, 0.075, 0.02), ring(0.06, 0.1, 0.085), ring(0.16, 0.07, 0.06, -0.02), ring(0.2, 0.02, 0.02, -0.02)], { sides: 9, tone: 0.42 });
   return {
-    coat, tails, head,
+    coat, tail, head,
     neck: tube(0.035, 0.04, 0.4),
-    upperArm: tube(0.05, 0.042, 0.24), lowerArm: tube(0.044, 0.034, 1, 1), palm: ball(0.055, 1, 1), finger: tube(0.016, 0.007, 1, 1, 5),
-    thigh: tube(0.065, 0.05, 0.2), shin: tube(0.05, 0.035, 0.17), shoe: new Solid().box(-0.07, 0, -0.045, 0.24, 0.07, 0.045, 0.12),
+    upperArm: tube(0.042, 0.034, 0.24, 0, 10), lowerArm: tube(0.036, 0.026, 1, 1, 10), palm: ball(0.055, 1, 1), finger: tube(0.016, 0.007, 1, 1, 5),
+    thigh: tube(0.056, 0.042, 0.2, 0, 10), shin: tube(0.042, 0.03, 0.17, 0, 10), shoe: new Solid().box(-0.07, 0, -0.045, 0.24, 0.07, 0.045, 0.12),
   };
 }
 
@@ -40,13 +41,17 @@ export function poseUnderstudy(parts, costumes, hunter, t, grip) {
   const bowing = hunter.mood === 'finale' ? 0.5 + 0.5 * Math.sin(t * 0.7) : 0;
   const low = hunter.furniture ? 0.5 : 0;
   const hip = 1.28 - fallen * 0.5 - low * 0.7 + Math.abs(Math.sin(hunter.stride * 2.2)) * 0.03;
-  const lean = (chasing ? 0.34 : 0.14) + fallen * 0.5 + bowing * 0.9 + low * 0.6 + prying * 0.3;
+  const lean = (chasing ? 0.34 : 0.14) + fallen * 0.5 + bowing * 0.9 + low * 0.6 + prying * 0.5;
   const trunk = tipped([0, hip, 0], lean, Math.sin(t * 0.6) * 0.04);
   const on = (p) => { const m = multiply(trunk, place(...p)); return [m[12], m[13], m[14]]; };
-  const list = [{ mesh: parts.coat, m: trunk }, { mesh: parts.tails, m: trunk }];
+  const list = [{ mesh: parts.coat, m: trunk }];
+  for (const z of [-0.055, 0.055]) {
+    const swing = Math.sin(hunter.stride * 2.2 + z * 30) * 0.12 * moving + Math.sin(t * 1.3 + z * 40) * 0.03;
+    list.push({ mesh: parts.tail, m: multiply(trunk, tipped([-0.13, 0.06, z], -lean * 0.92 + swing, z * 1.5)) });
+  }
   const nape = on([0, 0.78, 0]);
-  const crown = on([0.12 + lean * 0.12, 1, 0]);
-  list.push({ mesh: parts.neck, m: between(nape, crown) }, { mesh: parts.head, m: tipped([crown[0], crown[1] + 0.1, crown[2]], lean * 0.5, 0.26 + Math.sin(t * 0.37) * 0.2) });
+  const crown = on([0.12 + lean * 0.12 + prying * 0.1, 1 - prying * 0.08, 0]);
+  list.push({ mesh: parts.neck, m: between(nape, crown) }, { mesh: parts.head, m: tipped([crown[0], crown[1] + 0.1, crown[2]], lean * 0.5 + prying * 0.2, 0.26 * (1 - prying) + Math.sin(t * 0.37) * 0.2 * (1 - prying)) });
   const feet = footfall(hunter.stride, 1.15, 0.2, moving);
   feet.forEach((foot, i) => {
     const z = i ? 0.09 : -0.09;
@@ -55,10 +60,15 @@ export function poseUnderstudy(parts, costumes, hunter, t, grip) {
   for (const side of [-1, 1]) {
     const root = on([0, 0.66, side * 0.24]);
     const held = grip && Math.sign(grip[2] || 1) === side;
-    const doors = [0.86, 1.5 + side * 0.12 + Math.sin(t * 3 + side) * 0.04, side * 0.46];
+    // Prying: one long hand over the top of the wardrobe, the other out on the door it has pulled open.
+    const doors = side > 0 ? [0.5, 1.05 + Math.sin(t * 2.6) * 0.03, 0.78] : [0.62, 2.14 + Math.sin(t * 3 + 1) * 0.02, -0.3];
     const tip = held ? grip : prying ? doors : chasing ? [0.95, 1.5 + side * 0.12, side * 0.22] : [0.16 + Math.sin(hunter.stride * 2.2 + side) * 0.12 * moving, 0.82 - low * 0.3, side * 0.36];
-    const way = held ? [0.35, 0.75, -side * 0.55] : prying ? [0.3, 0.9, side * 0.3] : chasing ? [0.95, 0.2, 0] : [0.15, -0.98, 0];
-    list.push(...jointed([parts.upperArm, parts.lowerArm], root, tip, 0.56, 0.6, [-0.5, -0.4, side]), ...hand(parts, tip, way, 1));
+    const way = held ? [0.35, 0.75, -side * 0.55] : prying ? [0.25, -0.9, side * 0.35] : chasing ? [0.95, 0.2, 0] : [0.15, -0.98, 0];
+    const elbow = prying ? (side > 0 ? [0.1, -0.2, 1] : [-0.2, 0.4, -1]) : [-0.5, -0.4, side];
+    const gloves = prying ? { glow: GLOVES_GLOW } : {};
+    const arm = jointed([parts.upperArm, parts.lowerArm], root, tip, 0.56, 0.6, elbow);
+    arm[1] = { ...arm[1], ...gloves };
+    list.push(...arm, ...hand(parts, tip, way, 1).map((p) => ({ ...p, ...gloves })));
   }
   return list.concat(worn(costumes, hunter, trunk, hip, crown));
 }

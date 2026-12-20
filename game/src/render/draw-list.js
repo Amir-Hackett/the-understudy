@@ -6,6 +6,7 @@ import { ROOM } from '../data/rooms.js';
 import { floorAt } from '../rooms/floor-height.js';
 import { doorsOf } from '../rooms/walls.js';
 import { belief } from '../hunter/memory.js';
+import { frontOf } from '../data/hideouts.js';
 import { LAMPS, burning } from '../light/room-lamps.js';
 import { poseStagehand } from '../figures/stagehand.js';
 import { poseCostume } from '../figures/costumes.js';
@@ -58,8 +59,17 @@ function hungThings(state, house, rooms, camera, list) {
   });
 }
 
+/** It is opening this place now, or stands puzzled in front of it after finding it empty. */
+export function beingSearched(state, h) {
+  const { hunter } = state;
+  if (!hunter.on || hunter.stun > 0 || hunter.room !== h.room) return false;
+  if (hunter.mood === 'search' && hunter.opening > 0) return hunter.spots[0] === h.id;
+  const front = frontOf(h);
+  return hunter.mood === 'puzzled' && Math.hypot(hunter.x - front.x, hunter.z - front.z) < 0.7;
+}
+
 function standingThings(state, house, rooms, list) {
-  for (const h of house.hideouts) if (rooms.has(h.room)) list.push({ room: h.room, mesh: h.mesh, m: h.at, red: KNOWN_TINT[belief(state, `hide:${h.id}`)], open: state.hunter.spots[0] === h.id && state.hunter.opening > 0 });
+  for (const h of house.hideouts) if (rooms.has(h.room)) list.push({ room: h.room, mesh: (beingSearched(state, h) && h.opened) || h.mesh, m: h.at, red: KNOWN_TINT[belief(state, `hide:${h.id}`)] });
   for (const m of house.machines) if (rooms.has(m.room) && !(m.kind === 'rope' && !state.corridorBag)) list.push({ room: m.room, mesh: m.mesh, m: m.at });
   for (const item of state.items) {
     if (item.taken || !rooms.has(item.room)) continue;

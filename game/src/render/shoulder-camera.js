@@ -13,7 +13,7 @@ const ROOM_TO_SPARE = 0.22;
 const TIGHT = 0.42;
 export const FIELD_OF_VIEW = 0.9;
 /** Hidden, you put one eye to the gap: the view narrows, and what is across the room comes nearer. */
-const PEEK = 0.42;
+const PEEK = 0.4;
 
 export const newCamera = () => ({ back: BACK, aside: ASIDE, side: 1, lift: 1.58, eye: [0, 1.6, 0], forward: [1, 0, 0], room: 'foyer' });
 

@@ -19,7 +19,7 @@ export function drawCurtainCall(pen, state, wide, high) {
     if (done) write(pen, clock(done.t), x + 480, 270 + i * 54, { size: 40, align: 'right', color: INK.black });
   });
   const { tally } = state;
-  const sums = [['HABITS IT LEARNED', Object.values(state.memory).filter((m) => m.first).length], ['LIES IT BELIEVED', tally.fooled], ['CUES IT MISSED', state.caught], ['COSTUMES FELLED', tally.felled], ['COSTUMES IT WORE', tally.worn], ['SHOTS FIRED', tally.shots], ['IT STILL KNOWS', knownCount(state)]];
+  const sums = [['HABITS IT LEARNED', Object.values(state.memory).filter((m) => m.first).length], ['LIES IT BELIEVED', tally.fooled + state.caught], ['OF THOSE, CUES IT MISSED', state.caught], ['COSTUMES FELLED', tally.felled], ['COSTUMES IT WORE', tally.worn], ['SHOTS FIRED', tally.shots], ['IT STILL KNOWS', knownCount(state)]];
   sums.forEach(([label, value], i) => {
     write(pen, label, x + 560, 270 + i * 46, { size: 30, color: INK.black });
     write(pen, `${value}`, x + 1040, 270 + i * 46, { size: 40, align: 'right', color: i === 1 ? INK.red : INK.black });

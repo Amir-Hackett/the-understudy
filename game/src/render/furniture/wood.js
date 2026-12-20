@@ -13,6 +13,16 @@ export function wardrobe() {
   return s.box(-0.06, 1, 0.36, -0.02, 1.14, 0.41, 0.95).box(0.02, 1, 0.36, 0.06, 1.14, 0.41, 0.95);
 }
 
+/** The same wardrobe with its right-hand door pulled wide: the dark inside, and the door standing out square. */
+export function wardrobeOpen() {
+  const s = new Solid();
+  s.box(-0.62, 0.1, -0.36, 0.62, 2, 0.33, 0.5).box(-0.68, 2, -0.38, 0.68, 2.15, 0.38, 0.72).box(-0.66, 0, -0.37, 0.66, 0.12, 0.37, 0.3);
+  s.box(-0.58, 0.2, 0.33, -0.04, 1.92, 0.36, 0.6).box(-0.5, 1.1, 0.36, -0.12, 1.8, 0.375, 0.44).box(-0.5, 0.32, 0.36, -0.12, 0.98, 0.375, 0.44);
+  s.box(0.02, 0.2, 0.331, 0.58, 1.92, 0.34, 0.04);
+  s.box(0.58, 0.2, 0.36, 0.61, 1.92, 0.9, 0.6).box(0.61, 0.32, 0.44, 0.625, 1.8, 0.82, 0.44);
+  return s.box(-0.06, 1, 0.36, -0.02, 1.14, 0.41, 0.95);
+}
+
 export function trunk() {
   const s = new Solid();
   s.box(-0.64, 0, -0.38, 0.64, 0.6, 0.38, 0.5);

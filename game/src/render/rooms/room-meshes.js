@@ -48,7 +48,7 @@ export function buildHouse(gl) {
   const stand = (p) => ({ ...p, mesh: kind(p.kind), at: place(p.x, ROOMS.find((r) => r.id === p.room).y, p.z, -((p.turn * Math.PI) / 2)) });
   return {
     rooms,
-    hideouts: HIDEOUTS.map(stand),
+    hideouts: HIDEOUTS.map((p) => ({ ...stand(p), opened: BUILDERS[`${p.kind}Open`] ? kind(`${p.kind}Open`) : null })),
     machines: MACHINES.map(stand),
     leaf: mesh(doorLeaf()),
     iron: mesh(new Solid().box(-0.06, 0, -5.5, 0.06, 6, 5.5, 0.7).box(-0.09, 2.6, -2.6, 0.09, 3.4, 2.6, 0.2)),
