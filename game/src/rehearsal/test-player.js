@@ -54,7 +54,7 @@ function goTo(state, mind, mark, controls) {
   if (!mark.use) return;
   const hand = atHand(state);
   const right = hand && hand.kind === mark.use && (hand.item?.id ?? hand.machine?.id ?? hand.id) === mark.id;
-  const watched = mark.use === 'hide' && !state.inLastScene && state.hunter.on && seesYou(state);
+  const watched = mark.use === 'hide' && !mind.stubborn && !state.inLastScene && state.hunter.on && seesYou(state);
   if (right && watched) mind.refugeAt = -9;
   else if (right) press(state, mind, controls, 'use');
   else if (gap > 0.25) steer(state, mind, mark, controls);

@@ -1,7 +1,7 @@
 // While a costume stands in your way it comes to a doorway beyond, puts a hand on the frame, and watches how you get
 // past. What it sees you do there it learns at once, with no hunt. Hold the light on it and it comes for you.
 import { far, turnGap, yawTo } from '../base/measure.js';
-import { otherSide } from '../data/doors.js';
+import { ROOM } from '../data/rooms.js';
 import { COSTUMES } from '../data/costumes.js';
 import { inBeam } from '../light/torch-cone.js';
 import { inYourWay } from '../player/ways-past.js';
@@ -14,9 +14,9 @@ const WALK_AT_MOST = 26;
 const AHEAD = 0.75;
 const NEAREST = 4.2;
 const FURTHEST = 11;
-const BEHIND_THE_FRAME = 0.2;
+const OUT_OF_THE_DOOR = 0.34;
 
-/** A spot just behind a door frame, past the costume, where only a shoulder and a hand would show. */
+/** A spot half out of a doorway, past the costume, where a shoulder and a hand on the frame would show. */
 function boxSeat(state) {
   const { hunter, player } = state;
   const blocking = inYourWay(state);
@@ -24,12 +24,12 @@ function boxSeat(state) {
   let best = null;
   for (const d of doorsOf(player.room)) {
     if (!d.b || d.arch || !canPass(state, d, 'hunter')) continue;
-    const beyond = otherSide(d, player.room);
     const [x, z] = d.wall === 'x' ? [d.at, d.mid] : [d.mid, d.at];
     const gap = Math.hypot(x - player.x, z - player.z);
     if (gap < Math.max(NEAREST, blocking.gap) || gap > FURTHEST || Math.abs(turnGap(player.yaw, yawTo(player, { x, z }))) > AHEAD) continue;
-    const into = d.a === player.room ? 1 : -1;
-    const seat = { room: beyond, door: d.id, x: d.wall === 'x' ? x + into * BEHIND_THE_FRAME : x, z: d.wall === 'z' ? z + into * BEHIND_THE_FRAME : z };
+    const room = ROOM[player.room];
+    const into = OUT_OF_THE_DOOR * (d.at - (d.wall === 'x' ? room.x0 : room.z0) < 0.01 ? 1 : -1);
+    const seat = { room: player.room, door: d.id, x: d.wall === 'x' ? x + into : x, z: d.wall === 'z' ? z + into : z };
     const walk = walkingDistance(state, hunter, seat);
     if (hunter.room !== player.room && walk < WALK_AT_MOST && (!best || walk < best.walk)) best = { ...seat, walk };
   }

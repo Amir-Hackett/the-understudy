@@ -42,7 +42,7 @@ function run() {
   }
   let last = performance.now();
   document.body.addEventListener('click', () => {
-    if (view.screen === 'play') picture.requestPointerLock?.();
+    if (view.screen === 'play') picture.requestPointerLock?.()?.catch?.(() => {}); // a browser may refuse; the arrow keys still turn you
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && view.screen === 'play') view.screen = 'paused';

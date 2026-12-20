@@ -33,9 +33,20 @@ export function tryTrick(state, controls) {
   return false;
 }
 
+/** The nearest hiding place, again and again, whoever is watching: the player this house was made for. */
+function favourite(state, mind) {
+  const { player } = state;
+  if (mind.refuge && state.t - mind.refugeAt < 6) return mind.refuge;
+  const spots = HIDEOUTS.map((h) => ({ room: h.room, ...frontOf(h, 0.85), look: h, use: 'hide', id: h.id, near: 0.5 }));
+  mind.refuge = spots.map((at) => ({ ...at, score: walkingDistance(state, player, at, 'player') })).sort((a, b) => a.score - b.score)[0];
+  mind.refugeAt = state.t;
+  return mind.refuge;
+}
+
 /** Somewhere to be instead: scored by how much sooner we get there than it does. */
 export function refuge(state, mind) {
   const { player, hunter } = state;
+  if (mind.stubborn) return favourite(state, mind);
   const places = [];
   const onStage = state.act === 5 && state.inLastScene && !state.showOver;
   const seen = seesYou(state);

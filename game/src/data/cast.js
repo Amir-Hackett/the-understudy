@@ -4,7 +4,7 @@ const on = (kind, room, x, z, act, more = {}) => ({ kind, room, x, z, act, ...mo
 
 export const CAST = [
   on('gown', 'foyer', 6.3, 11, 1),
-  on('gown', 'corridor', 47.3, 8.4, 2),
+  on('gown', 'corridor', 47.4, 12.5, 2),
   on('soldier', 'scenedock', 38, 21, 2),
   on('dancer', 'stage', 37, 5, 2),
   on('sheet', 'proproom', 29, 19.4, 2),
