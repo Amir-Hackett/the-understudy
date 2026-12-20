@@ -22,6 +22,13 @@ export function openSound() {
   return room;
 }
 
+/** Everything stops where it is while nobody is looking at the page. */
+export function holdSound(held) {
+  if (!room) return;
+  if (held) room.context.suspend();
+  else room.context.resume();
+}
+
 function envelope(loud, at, attack, seconds) {
   const gain = room.context.createGain();
   gain.gain.setValueAtTime(0.0001, at);

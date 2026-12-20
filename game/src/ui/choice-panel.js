@@ -6,7 +6,7 @@ const ROW = 74;
 
 export function drawWaysPast(pen, ways, wide, high) {
   const rows = [
-    ['SHOOT', ways.shoot.text, !ways.shoot.enough ? 'NOT ENOUGH ROUNDS' : null, false],
+    ['SHOOT', ways.shoot.text, !ways.shoot.enough ? `IT TAKES ${ways.shoot.rounds}. YOU HAVE TOO FEW` : null, !ways.shoot.enough],
     ['SLIP PAST', ways.slip.text, null, !ways.slip.clear],
     ...(ways.hide ? [['HIDE', ways.hide.text, null, ways.hide.known > 0]] : []),
   ];

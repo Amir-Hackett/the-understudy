@@ -22,7 +22,9 @@ export function drawTitle(pen, choice, hasSave, wide, high) {
   pickRow(456, 'TONIGHT: LEFT AND RIGHT', BILLINGS, choice.billing);
   write(pen, BILLINGS[choice.billing].line, x, 526, { size: 22, color: INK.ash });
   pickRow(574, 'BEFORE YOU ARRIVE: UP AND DOWN', MEMORIES, choice.memory);
+  const taught = new Set([...BILLINGS[choice.billing].taught, ...MEMORIES[choice.memory].taught]);
+  write(pen, taught.size ? `${taught.size} habits are in its prompt book already.` : 'Its prompt book is empty.', x, 644, { size: 22, color: INK.ash });
   write(pen, 'ENTER OR CLICK: THE DOORS LOCK BEHIND YOU', x, high - 104, { size: 30, color: INK.red, fit: 560 });
   if (hasSave) write(pen, 'L: GO ON FROM THE LAST KETTLE', x, high - 70, { size: 26, color: INK.bone });
-  write(pen, 'WASD WALK   MOUSE LOOK   E USE   F TORCH   TAB BOOK   N HOUSE', x, high - 36, { size: 20, color: INK.ash, fit: 560 });
+  write(pen, 'WASD WALK   MOUSE LOOK   E USE   F TORCH   TAB BOOK   N HOUSE   M MUSIC', x, high - 36, { size: 20, color: INK.ash, fit: 560 });
 }

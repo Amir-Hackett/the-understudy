@@ -14,7 +14,8 @@ export function saveShow(state) {
 export function savedShow() {
   try {
     const text = window.localStorage.getItem(SHELF);
-    return text ? JSON.parse(text) : null;
+    const show = text ? JSON.parse(text) : null;
+    return show?.phase === 'play' ? show : null;
   } catch {
     return null;
   }

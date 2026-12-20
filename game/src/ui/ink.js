@@ -2,7 +2,6 @@
 
 export const INK = { black: '#070606', soot: '#2a2622', ash: '#8b8070', bone: '#efe4cf', red: '#c8141a', wine: '#58080c' };
 export const HEAVY = 'Impact, Haettenschweiler, "Arial Narrow Bold", "Franklin Gothic Bold", sans-serif';
-export const BOOKISH = '"Bodoni 72", Didot, "Bodoni MT", Georgia, serif';
 
 /** Writes a line and returns its width. `fit` squeezes the size until the line is no wider than that. */
 export function write(pen, text, x, y, { size = 24, color = INK.bone, face = HEAVY, align = 'left', fit = 0, space = 0, weight = '', edge = null } = {}) {

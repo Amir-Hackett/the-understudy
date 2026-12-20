@@ -1,6 +1,6 @@
 // The line across the top of the bill, and the count of what is inside, shown as each act opens and at each first meeting.
 import { TOTALS } from '../data/totals.js';
-import { INK, write } from './ink.js';
+import { HEAVY, INK, write } from './ink.js';
 
 export function drawHook(pen, wide, strength = 1) {
   pen.save();
@@ -11,11 +11,10 @@ export function drawHook(pen, wide, strength = 1) {
   pen.fillRect(0, 124, wide, 36);
   const first = 'IT LEARNS EVERYTHING YOU DO.';
   const second = "DON'T DO IT TWICE.";
-  pen.font = `80px ${'Impact'}`;
   let size = 84;
   const room = wide - 56;
   const measure = () => {
-    pen.font = `${size}px Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif`;
+    pen.font = `${size}px ${HEAVY}`;
     return [pen.measureText(`${first} `).width, pen.measureText(second).width];
   };
   let [a, b] = measure();

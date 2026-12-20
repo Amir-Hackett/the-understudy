@@ -1,4 +1,5 @@
 // Keyboard and mouse, turned into what the show understands. Nothing is smoothed: you turn and stop when you say so.
+// Creeping is C and never Ctrl, which together with W would shut the tab.
 import { clamp } from '../base/measure.js';
 
 const LOOK = 0.0023;
@@ -24,7 +25,10 @@ export function listen(target) {
     if (event.code.startsWith('Digit')) press.leave = Number(event.code[5]);
   });
   window.addEventListener('keyup', (event) => down.delete(event.code));
-  window.addEventListener('blur', () => down.clear());
+  window.addEventListener('blur', () => {
+    down.clear();
+    aim = false;
+  });
   window.addEventListener('mousemove', (event) => {
     yaw += event.movementX * LOOK;
     pitch = clamp(pitch - event.movementY * LOOK, -PITCH, PITCH);
@@ -54,7 +58,7 @@ export function listen(target) {
     read(dt) {
       yaw += (held('ArrowRight') - held('ArrowLeft')) * KEY_TURN * dt;
       pitch = clamp(pitch + (held('ArrowUp') - held('ArrowDown')) * dt, -PITCH, PITCH);
-      const now = { forward: held('KeyW') - held('KeyS'), side: held('KeyD') - held('KeyA'), yaw, pitch, run: Boolean(held('ShiftLeft', 'ShiftRight')), crouch: Boolean(held('KeyC', 'ControlLeft')), aim: aim || Boolean(held('KeyX')), press };
+      const now = { forward: held('KeyW') - held('KeyS'), side: held('KeyD') - held('KeyA'), yaw, pitch, run: Boolean(held('ShiftLeft', 'ShiftRight')), crouch: Boolean(held('KeyC')), aim: aim || Boolean(held('KeyX')), press };
       press = {};
       return now;
     },

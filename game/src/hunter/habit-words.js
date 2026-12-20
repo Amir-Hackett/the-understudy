@@ -17,6 +17,9 @@ const LIGHTS = {
 };
 const SUPPLIES = { live: 'LIVE ROUNDS', battery: 'BATTERIES', bandage: 'BANDAGES', blank: 'BLANKS' };
 
+/** How many habits there are that belong to no room and no door. */
+export const HANDS_ON_HABITS = [FIGHTS, LIGHTS, SUPPLIES].reduce((sum, list) => sum + Object.keys(list).length, 0);
+
 const entry = ([name, knows, sure]) => ({ name, knows, sure });
 
 export function wordsFor(habit) {

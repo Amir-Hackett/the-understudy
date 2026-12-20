@@ -21,7 +21,7 @@ function footstep({ gait, floor }) {
 }
 
 const choir = (state, at) => [220, 261.6, 329.6, 440].forEach((pitch, i) => tone(pitch, { loud: 0.05 * (0.3 + nearness(state, at, 26)), attack: 0.35, seconds: 1.1, shape: 'triangle', pan: sideOf(state, at) + (i - 1.5) * 0.15 }));
-const thud = (loud = 0.4) => { breath({ loud, seconds: 0.35, low: 30, high: 380 }); tone(62, { loud, seconds: 0.45, bend: 0.5 }); };
+const thud = (loud = 0.4, wait = 0) => { breath({ loud, seconds: 0.35, low: 30, high: 380, wait }); tone(62, { loud, seconds: 0.45, bend: 0.5, wait }); };
 const metal = (pitch, loud = 0.14) => { tone(pitch, { loud, seconds: 0.5, shape: 'square', bend: 0.97 }); breath({ loud, seconds: 0.1, low: 1500, high: 7000 }); };
 const cloth = (loud = 0.12, seconds = 0.4) => breath({ loud, attack: 0.08, seconds, low: 900, high: 4200 });
 

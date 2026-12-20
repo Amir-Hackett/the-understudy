@@ -47,8 +47,8 @@ export function makeOverlay(canvas) {
       pen.restore();
       if (!state.player.hiding) drawReadoutsBelow(pen, state, wide, high, hook);
       if (view.ways) drawWaysPast(pen, view.ways, wide, high);
-      drawHand(pen, state, view.ways ? null : atHand(state), wide, high);
-      if (screen === 'paused') write(pen, 'INTERVAL. CLICK TO GO ON', wide / 2, high / 2, { size: 60, align: 'center', color: INK.bone, edge: INK.black });
+      drawHand(pen, state, view.ways || state.player.hiding ? null : atHand(state), wide, high);
+      if (screen === 'paused') write(pen, 'INTERVAL. CLICK TO GO ON', wide / 2, 222, { size: 52, align: 'center', color: INK.bone, edge: INK.black });
     }
   };
 }

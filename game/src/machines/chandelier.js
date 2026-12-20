@@ -4,6 +4,7 @@ import { fall } from '../extras/fall-and-rise.js';
 import { makeNoise, LOUD } from '../sound/noise-travel.js';
 
 export const CROWD_WANTED = 3;
+const NEVER = 1e9; // a number and not Infinity, which a saved show would lose
 
 export function crowdBeneath(state) {
   return state.extras.filter((e) => !['down', 'gone'].includes(e.mood) && e.room === CHANDELIER.room && Math.hypot(e.x - CHANDELIER.x, e.z - CHANDELIER.z) < CHANDELIER.reach);
@@ -17,7 +18,7 @@ export function dropChandelier(state) {
   }
   for (const extra of crowd) {
     fall(state, extra);
-    extra.riseAt = Infinity;
+    extra.riseAt = NEVER;
   }
   state.chandelier = { fell: state.t, crushed: crowd.length };
   state.gramophone = 0;

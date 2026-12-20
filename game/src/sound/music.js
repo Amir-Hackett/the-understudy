@@ -30,7 +30,7 @@ const PARTS = {
 
 function partFor({ screen, state }) {
   if (screen !== 'play') return screen === 'title' ? 'quiet' : null;
-  if (ROOM[state.player.room].safe) return 'safe';
+  if (ROOM[state.player.room].safe) return state.hunter.on && state.hunter.leg?.why === 'outside' ? null : 'safe'; // the tune stops while it stands at the door
   return isHunting(state) || state.inLastScene ? 'hunted' : 'quiet';
 }
 

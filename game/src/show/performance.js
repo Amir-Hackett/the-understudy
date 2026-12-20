@@ -15,9 +15,18 @@ const LONGEST_FRAME = 0.1;
 const CLOSE = 4.2;
 const around = (n, length) => (n + length) % length;
 
+/** What the title hangs in front of: the foyer as you find it, with a torch held on the first empty gown. */
+function behindTheTitle() {
+  const state = newShow({});
+  const gown = state.extras.find((e) => e.kind === 'gown');
+  Object.assign(state, { hasTorch: true });
+  Object.assign(state.player, { x: gown.x - 4, z: gown.z - 1.1, yaw: -0.12, torch: true, wide: true, battery: 1 });
+  return state;
+}
+
 export function openHouse({ controls, sound }) {
   const moments = makeMoments();
-  const view = { screen: 'title', state: newShow({}), choice: { billing: 1, memory: 0 }, hasSave: Boolean(savedShow()), prompter: makePrompter(), camera: newCamera(), ways: null, meeting: false, account: null };
+  const view = { screen: 'title', state: behindTheTitle(), choice: { billing: 1, memory: 0 }, hasSave: Boolean(savedShow()), prompter: makePrompter(), camera: newCamera(), ways: null, meeting: false, account: null };
   let meetings = newMeetings();
   let owed = 0;
   let clock = 0;
