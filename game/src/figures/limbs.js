@@ -3,6 +3,7 @@
 import { Solid } from '../render/solid.js';
 import { between } from '../render/matrix.js';
 
+/** One length of sleeve or trouser, `low` and `high` its half-widths at either end. */
 export function tube(low, high, tone, red = 0, sides = 7) {
   return new Solid().loft([{ y: 0, rx: low, rz: low }, { y: 0.5, rx: (low + high) * 0.53, rz: (low + high) * 0.53 }, { y: 1, rx: high, rz: high }], { sides, tone, red });
 }

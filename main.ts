@@ -1,6 +1,7 @@
 // Hands in The Understudy: copies game/ and screenshots/ to the output folder and writes dossier.json with the
 // vendored make.fun library. Node 22, standard library only.
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts </dev/null
+// To play it: serve game/ from any web server and open index.html. There is nothing to build.
 
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';

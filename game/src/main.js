@@ -4,6 +4,7 @@ import { listen } from './player/controls.js';
 import { openGl } from './render/canvas-gl.js';
 import { makePress } from './render/press.js';
 import { makeOverlay } from './ui/overlay.js';
+import { accountOf } from './show/account.js';
 import { REPLAYS, playTo } from './rehearsal/replays.js';
 import { makeOrchestra } from './sound/orchestra.js';
 
@@ -21,7 +22,7 @@ function run() {
   const overlay = makeOverlay(print);
   const controls = listen(document.body);
   const sound = makeOrchestra();
-  const house = openHouse({ controls, sound });
+  const house = openHouse({ controls, sound, accountOf });
   const { view } = house;
   window.theShow = Object.assign(house, { paint, playTo });
 

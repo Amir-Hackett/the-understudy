@@ -5,6 +5,9 @@ export const mix = (a, b, t) => a + (b - a) * t;
 export const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 export const yawTo = (from, to) => Math.atan2(to.z - from.z, to.x - from.x);
 
+/** Seconds as a stage manager writes them: 2:07. */
+export const clock = (seconds) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+
 export function turnGap(from, to) {
   let gap = (to - from) % (Math.PI * 2);
   if (gap > Math.PI) gap -= Math.PI * 2;

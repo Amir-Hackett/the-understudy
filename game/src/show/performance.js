@@ -8,7 +8,6 @@ import { makeMoments } from './keep-moments.js';
 import { savedShow, saveShow } from './save-show.js';
 import { followShoulder, newCamera } from '../render/shoulder-camera.js';
 import { makePrompter } from '../ui/prompter.js';
-import { accountOf } from './account.js';
 
 const LONGEST_FRAME = 0.1;
 /** After the first meeting the choices come up only when a costume is this close. */
@@ -24,7 +23,7 @@ function behindTheTitle() {
   return state;
 }
 
-export function openHouse({ controls, sound }) {
+export function openHouse({ controls, sound, accountOf }) {
   const moments = makeMoments();
   const view = { screen: 'title', state: behindTheTitle(), choice: { billing: 1, memory: 0 }, hasSave: Boolean(savedShow()), prompter: makePrompter(), camera: newCamera(), ways: null, meeting: false, account: null };
   let meetings = newMeetings();

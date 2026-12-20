@@ -8,8 +8,8 @@ export function makeMoments() {
   return {
     keep(state, dt) {
       if (Math.floor(state.t / EVERY) === Math.floor((state.t - dt) / EVERY)) return;
-      const { trail, ...rest } = state;
-      moments.push({ t: state.t, text: JSON.stringify(rest), steps: trail.length });
+      const { trail, ...rest } = state; // the trail is long and the end screen has it already
+      moments.push({ t: state.t, text: JSON.stringify(rest) });
       if (moments.length > KEPT) moments.shift();
     },
     /** The show as it stood at or just before a time. */

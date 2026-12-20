@@ -2,6 +2,7 @@
 import { WINDOWS, otherSide } from '../data/doors.js';
 import { doorsOf } from '../rooms/walls.js';
 
+/** Through how many openings in a row the eye is followed. */
 const DEEPEST = 3;
 
 export function roomsInView(state, room) {

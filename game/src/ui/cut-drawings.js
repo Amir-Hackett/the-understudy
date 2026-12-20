@@ -93,6 +93,7 @@ const DRAW = {
   },
 };
 
+/** A mirror over a table: the three dressing rooms, which have no drawing of their own. */
 const table = (pen, w, h) => {
   box(pen, w * 0.14, h * 0.66, w * 0.5, h * 0.06);
   box(pen, w * 0.18, h * 0.66, w * 0.05, h * 0.34);

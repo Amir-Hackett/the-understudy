@@ -5,6 +5,9 @@ import { SOLIDS } from '../rooms/standing-things.js';
 import { doorsOf } from '../rooms/walls.js';
 import { INK } from './ink.js';
 
+const FLOOR = '#d8ccb5';
+
+/** Fits the rooms asked for into a space on the page, turned on their side if that lets them be larger. */
 export function planFrame(ids, x, y, w, h) {
   const rooms = ids.map((id) => ROOM[id]);
   const x0 = Math.min(...rooms.map((r) => r.x0));
@@ -34,7 +37,7 @@ export function drawPlan(pen, frame, knownAt) {
   }
   for (const id of frame.ids) {
     const r = ROOM[id];
-    pen.fillStyle = '#d8ccb5';
+    pen.fillStyle = FLOOR;
     block(pen, frame, r.x0 + 0.06, r.z0 + 0.06, r.x1 - 0.06, r.z1 - 0.06);
     pen.fillStyle = '#9d917d';
     for (const box of SOLIDS[id]) block(pen, frame, box.x0, box.z0, box.x1, box.z1);
@@ -45,7 +48,7 @@ export function drawPlan(pen, frame, knownAt) {
       block(pen, frame, box.x0, box.z0, box.x1, box.z1);
     }
   }
-  pen.fillStyle = '#d8ccb5';
+  pen.fillStyle = FLOOR;
   for (const id of frame.ids) {
     for (const d of doorsOf(id)) {
       if (d.wall === 'x') block(pen, frame, d.at - 0.2, d.mid - d.width / 2, d.at + 0.2, d.mid + d.width / 2);
