@@ -190,6 +190,21 @@ function wantTorch(state, mind) {
   return !mind.dark;
 }
 
+/** Runs to one place and does one thing there, whatever else happens. */
+export function walkTo(state, mind, mark) {
+  const { player } = state;
+  const controls = idle(player);
+  controls.run = true;
+  if (player.heldBy) controls.press.struggle = state.t - mind.pulledAt > 1 / PULLS_A_SECOND && Boolean(mind.pulledAt = state.t);
+  else if (player.hiding && mark.id !== player.hiding) press(state, mind, controls, 'use');
+  else if (!player.hiding) {
+    if (mark.first && !mind.didFirst) mind.didFirst = controls.press[mark.first] = true;
+    goTo(state, mind, mark, controls);
+  }
+  controls.yaw = turnToward(player.yaw, controls.yaw, TURN / 60);
+  return controls;
+}
+
 export function testPlayer(state, mind) {
   const { player } = state;
   const controls = idle(player);
