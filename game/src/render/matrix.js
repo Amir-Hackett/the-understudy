@@ -9,11 +9,10 @@ export function multiply(a, b) {
   return out;
 }
 
-/** `slide` moves the whole picture sideways, as a view camera does, without turning it. */
-export function perspective(fov, aspect, near, distant, slide = 0) {
+export function perspective(fov, aspect, near, distant) {
   const f = 1 / Math.tan(fov / 2);
   const k = 1 / (near - distant);
-  return new Float32Array([f / aspect, 0, 0, 0, 0, f, 0, 0, -slide, 0,(distant + near) * k, -1, 0, 0, 2 * distant * near * k, 0]);
+  return new Float32Array([f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0,(distant + near) * k, -1, 0, 0, 2 * distant * near * k, 0]);
 }
 
 const unit = (v) => {

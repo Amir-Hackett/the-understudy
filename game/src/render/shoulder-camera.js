@@ -10,16 +10,28 @@ const BACK = 1.75;
 const ASIDE = 0.62;
 const AIMED = { back: 1.2, aside: 0.5 };
 const ROOM_TO_SPARE = 0.22;
-const LEFT_OF_MIDDLE = 0.36;
-const MOST_SLIDE = 0.4;
+const TIGHT = 0.42;
 export const FIELD_OF_VIEW = 0.98;
 
-export const newCamera = () => ({ back: BACK, aside: ASIDE, lift: 1.58, slide: 0, eye: [0, 1.6, 0], forward: [1, 0, 0], room: 'foyer' });
+export const newCamera = () => ({ back: BACK, aside: ASIDE, side: 1, lift: 1.58, eye: [0, 1.6, 0], forward: [1, 0, 0], room: 'foyer' });
 
-/** Where there is no room to stand aside, the picture slides instead, so you are never in front of what you look at. */
-function slideFor(camera) {
-  const shown = camera.aside / (Math.max(0.5, camera.back) * Math.tan(FIELD_OF_VIEW / 2) * 1.6);
-  return Math.max(0, Math.min(MOST_SLIDE, LEFT_OF_MIDDLE - shown));
+/** The right shoulder, unless a wall is close on that side and not on the other. */
+function chooseShoulder(camera, right, left) {
+  if (camera.side > 0 && right < TIGHT && left > ASIDE) camera.side = -1;
+  else if (camera.side < 0 && right > ASIDE - 0.02) camera.side = 1;
+}
+
+const SQUARE = 0.86;
+
+/** How far back the eye may go. It backs through a doorway only when it faces it squarely, or it would see mostly wall. */
+function roomBehind(state, from, c, s, most) {
+  const behind = look(state, from.room, from.x, from.z, -c, -s, most);
+  if (behind.room === from.room) return behind;
+  const room = ROOM[from.room];
+  const alongX = Math.abs(((c > 0 ? room.x0 : room.x1) - from.x) / (c || 1e-9));
+  const alongZ = Math.abs(((s > 0 ? room.z0 : room.z1) - from.z) / (s || 1e-9));
+  const facing = alongX < alongZ ? Math.abs(c) : Math.abs(s);
+  return facing > SQUARE ? behind : { far: Math.min(alongX, alongZ), room: from.room };
 }
 
 export function followShoulder(camera, state, dt) {
@@ -32,18 +44,20 @@ export function followShoulder(camera, state, dt) {
     const place = HIDEOUT[player.hiding];
     const front = frontOf(place, 0.42);
     const eye = [front.x, ROOM[place.room].y + 1.15, front.z];
-    return Object.assign(camera, { eye, forward, room: place.room, slide: 0 });
+    return Object.assign(camera, { eye, forward, room: place.room });
   }
   const want = player.aiming ? AIMED : { back: BACK, aside: ASIDE };
   const ease = Math.min(1, dt * 9);
-  const side = look(state, player.room, player.x, player.z, -s, c, want.aside + ROOM_TO_SPARE);
-  camera.aside = mix(camera.aside, Math.max(0.05, side.far - ROOM_TO_SPARE), ease);
+  const toSide = (n) => look(state, player.room, player.x, player.z, -s * n, c * n, want.aside + ROOM_TO_SPARE);
+  const [right, left] = [toSide(1), toSide(-1)];
+  chooseShoulder(camera, right.far - ROOM_TO_SPARE, left.far - ROOM_TO_SPARE);
+  const side = camera.side > 0 ? right : left;
+  camera.aside = mix(camera.aside, camera.side * Math.max(0.05, side.far - ROOM_TO_SPARE), ease);
   const px = player.x - s * camera.aside;
   const pz = player.z + c * camera.aside;
-  const behind = look(state, side.room, px, pz, -c, -s, want.back + ROOM_TO_SPARE);
+  const behind = roomBehind(state, { room: side.room, x: px, z: pz }, c, s, want.back + ROOM_TO_SPARE);
   const free = Math.max(0.35, behind.far - ROOM_TO_SPARE);
   camera.back = free < camera.back ? free : mix(camera.back, free, Math.min(1, dt * 4));
-  camera.slide = mix(camera.slide, slideFor(camera), ease);
   camera.lift = mix(camera.lift, 1.6 - player.crouch * 0.5 + Math.max(0, 1.5 - camera.back) * 0.28, ease);
   const flat = camera.back * Math.cos(p);
   const eye = [px - c * flat, player.y + camera.lift - Math.sin(p) * camera.back, pz - s * flat];

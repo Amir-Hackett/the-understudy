@@ -11,6 +11,8 @@ import { savedShow, saveShow } from './save-show.js';
 import { stepShow, STEP } from './step.js';
 
 const LONGEST_FRAME = 0.1;
+/** After the first meeting the choices come up only when a costume is this close. */
+const CLOSE = 4.2;
 const around = (n, length) => (n + length) % length;
 
 export function openHouse({ controls, sound }) {
@@ -31,8 +33,9 @@ export function openHouse({ controls, sound }) {
 
   function afterStep(state, dt) {
     moments.keep(state, dt);
+    view.prompter.turn(state.t);
     for (const cue of state.cues) {
-      view.prompter.hear(cue, state.t);
+      view.prompter.hear(cue);
       sound.hear(cue, state);
       if (cue.type === 'save') view.hasSave = saveShow(state) || view.hasSave;
       if (cue.type === 'cameout') controls.face(state.player.yaw, 0);
@@ -76,14 +79,16 @@ export function openHouse({ controls, sound }) {
     view,
     raise,
     /** Carries on from a show the test player has played, with everything a person's show would have kept. */
-    showReplay(play, screen) {
+    showReplay(play, screen, firstMeeting = false) {
       moments.clear();
+      view.prompter.clear();
       const { state, mind } = play((s, dt) => {
         afterStep(s, dt);
         followShoulder(view.camera, s, dt);
       });
-      const ways = state.phase === 'play' ? waysPast(state) : null;
-      Object.assign(view, { state, ways, meeting: Boolean(ways), screen: screen ?? (state.phase === 'play' ? 'play' : view.screen) });
+      const found = state.phase === 'play' ? waysPast(state) : null;
+      const ways = found && (firstMeeting || found.gap < CLOSE) ? found : null;
+      Object.assign(view, { state, ways, meeting: firstMeeting, screen: screen ?? (state.phase === 'play' ? 'play' : view.screen) });
       controls.face(state.player.yaw, state.player.pitch);
       return mind;
     },
@@ -93,8 +98,9 @@ export function openHouse({ controls, sound }) {
       if (view.screen === 'play') {
         stepAll(dt);
         if (view.screen === 'play') {
-          view.ways = waysPast(view.state);
-          meet(meetings, view.state, view.ways, clock);
+          const ways = waysPast(view.state);
+          meet(meetings, view.state, ways, clock);
+          view.ways = ways && (ways.gap < CLOSE || meeting(meetings, clock)) ? ways : null;
         }
       } else controls.forget();
       view.meeting = meeting(meetings, clock);

@@ -15,13 +15,19 @@ import { shapeFor } from './furniture/pickups.js';
 
 const KNOWN_TINT = [0, 0.6, 1];
 
+/** Doors swing away from you, so that you always see who is standing in one. */
+function awayFromYou(state, d) {
+  const { player } = state;
+  return (d.wall === 'x' ? player.x < d.at : player.z < d.at) ? 1 : -1;
+}
+
 function doorLeaves(state, house, d, list, room) {
   const now = state.doors[d.id];
   const y = d.y ?? 0;
   const red = now.barred ? 1 : KNOWN_TINT[belief(state, `door:${d.id}`)];
   const pair = d.width > 1.7;
   const wide = pair ? d.width / 2 : d.width;
-  const open = now.swing * 1.45;
+  const open = now.swing * 1.45 * awayFromYou(state, d);
   const start = d.wall === 'x' ? Math.PI / 2 : 0;
   for (const hinge of pair ? [-1, 1] : [-1]) {
     const along = d.mid + (hinge * d.width) / 2;
@@ -94,7 +100,7 @@ function cast(state, figures, rooms, camera, list) {
   for (const extra of state.extras) if (extra.mood !== 'gone' && clear(extra)) stand(extra, poseCostume(figures.costumes, extra, state.t), { rim: 0.34 });
   for (const c of state.costumes) if (!c.taken && rooms.has(c.room) && state.extras.find((e) => e.id === c.extra)?.mood === 'gone') stand({ ...c, yaw: 0 }, [{ mesh: figures.costumes.heap, m: place(0, 0, 0) }], { rim: 0.3 });
   const { hunter, player } = state;
-  if (hunter.mood !== 'away' && clear(hunter)) stand(hunter, poseUnderstudy(figures.understudy, figures.costumes, hunter, state.t, postToHold(hunter)), { rim: 0.5 });
+  if (hunter.mood !== 'away' && clear(hunter)) stand(hunter, poseUnderstudy(figures.understudy, figures.costumes, hunter, state.t, postToHold(hunter)), { rim: 0.8 });
   if (!player.hiding && camera.back > 0.45) stand(player, poseStagehand(figures.stagehand, player, state.gun.kick, state.hasTorch, state.hasGun), { rim: 0.3, figure: 'player' });
 }
 

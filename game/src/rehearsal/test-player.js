@@ -5,6 +5,7 @@ import { ROOM } from '../data/rooms.js';
 import { HIDEOUT } from '../data/hideouts.js';
 import { countOf, placesUsed } from '../items/bag.js';
 import { atHand } from '../player/reach-for.js';
+import { inYourWay } from '../player/ways-past.js';
 import { planWay } from '../rooms/walk-route.js';
 import { belief, SURE } from '../hunter/memory.js';
 import { seesYou } from '../hunter/senses.js';
@@ -133,7 +134,9 @@ function decide(state, mind, controls) {
     if (state.rested !== state.act && player.health < 75) restByStove(state, mind, controls);
     return;
   }
-  mind.waitFrom = undefined;
+  if (!ROOM[player.room].safe) mind.waitFrom = undefined;
+  if (study(state, mind, controls)) return;
+  if (player.wide) press(state, mind, controls, 'beam');
   const dash = mark?.id === 'gramophone' || mark?.use === 'item';
   if (!dash && drawAway(state, mind, mark, controls)) return;
   const threat = pressing(state);
@@ -148,6 +151,22 @@ function decide(state, mind, controls) {
   if (mark) goTo(state, mind, mark, controls);
   if (state.inLastScene && !state.showOver) controls.run = true;
   if (pressing(state, 2.4)) controls.run = true;
+}
+
+const STUDIES_FOR = 8;
+
+/** A careful player stops the first time a costume blocks the way, keeps the light on it and gives ground. */
+function study(state, mind, controls) {
+  const blocking = inYourWay(state);
+  if (!mind.careful || !blocking || blocking.gap > mind.careful) return false;
+  const { extra, gap } = blocking;
+  mind.studied ??= {};
+  const from = (mind.studied[extra.id] ??= state.t);
+  if (state.t - from > STUDIES_FOR || gap < 1.7) return false;
+  controls.yaw = yawTo(state.player, extra);
+  controls.forward = gap < mind.careful - 0.6 ? -0.5 : 0;
+  if (!state.player.wide) press(state, mind, controls, 'beam');
+  return true;
 }
 
 /** A costume stands on the mark: shoot it down, or walk it to the far corner and come back round faster than it can. */
@@ -187,7 +206,7 @@ function restByStove(state, mind, controls) {
 function wantTorch(state, mind) {
   if (!state.hasTorch || state.player.battery <= 0) return false;
   if (state.inLastScene && !state.showOver) return false;
-  return !mind.dark;
+  return !mind.dark && mind.darkIn !== state.player.room;
 }
 
 /** Runs to one place and does one thing there, whatever else happens. */

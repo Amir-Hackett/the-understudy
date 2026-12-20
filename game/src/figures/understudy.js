@@ -33,7 +33,7 @@ function hand(parts, at, way, spread) {
 
 /** `grip` is a point on a door frame, in its own space, when it stands in a doorway. */
 export function poseUnderstudy(parts, costumes, hunter, t, grip) {
-  const moving = ['chase', 'search', 'roam', 'listen', 'cutoff', 'withdraw'].includes(hunter.mood) && hunter.stun <= 0 ? 1 : 0;
+  const moving = ['chase', 'search', 'roam', 'listen', 'cutoff', 'withdraw', 'lookon'].includes(hunter.mood) && hunter.stun <= 0 && !(hunter.waited > 0) ? 1 : 0;
   const chasing = hunter.mood === 'chase' && moving;
   const fallen = hunter.stun > 0 ? Math.min(1, hunter.stun) : 0;
   const bowing = hunter.mood === 'finale' ? 0.5 + 0.5 * Math.sin(t * 0.7) : 0;

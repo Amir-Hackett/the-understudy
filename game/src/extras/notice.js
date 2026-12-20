@@ -41,6 +41,6 @@ export function noticed(state, extra, dt) {
   const music = MUSIC.includes(noise.kind);
   if (!music && Math.hypot(noise.x - extra.x, noise.z - extra.z) > noise.loud * DULL) return false;
   extra.called = music;
-  extra.target ={ room: noise.room, x: noise.x, z: noise.z, t: state.t };
+  extra.target = { room: noise.room, x: noise.x, z: noise.z, t: state.t };
   return true;
 }

@@ -12,7 +12,8 @@ export const chandelierAct = {
     if (state.chandelier) return null;
     if (!state.keys.includes('gallerykey')) return { text: 'FIND THE GALLERY KEY IN THE CHORUS ROOM', room: 'dressing3', item: 'gallerykey' };
     if (crowdBeneath(state).length < CROWD_WANTED && state.gramophone < state.t) return { text: 'WIND THE GRAMOPHONE IN THE AUDITORIUM', room: 'auditorium', machine: 'gramophone' };
-    return { text: `LET THE CHANDELIER GO FROM BEHIND THE BOXES: ${crowdBeneath(state).length} OF ${CROWD_WANTED} BENEATH IT`, room: 'boxcorridor', machine: 'winch' };
+    const beneath = crowdBeneath(state).length;
+    return { text: `${beneath < CROWD_WANTED ? `WAIT FOR ${CROWD_WANTED} OF THEM` : `${beneath} ARE UNDER IT`}. THE WINCH IS BEHIND THE BOXES`, room: 'boxcorridor', machine: 'winch' };
   },
   end(state) {
     state.doors.proscenium.shut = true;

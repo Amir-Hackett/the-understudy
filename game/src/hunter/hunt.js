@@ -14,10 +14,11 @@ import { waitingPlace } from './cut-off.js';
 import { nextLeg } from './roam.js';
 import { putOn, gripReach, shoesSpeed, hasVoice, standsAsFurniture } from './wear-costume.js';
 import { strike, openHideout } from './strike.js';
+import { keepsLookingOn, wantsToLookOn } from './look-on.js';
 import { watchFromAfar } from './watch-from-afar.js';
 
 const GIRTH = 0.3;
-const PACE = { roam: 1.25, listen: 1.7, search: 2.1, chase: 2.65, cutoff: 2.9, withdraw: 2.1 };
+const PACE = { roam: 1.25, listen: 1.7, search: 2.1, chase: 2.65, cutoff: 2.9, withdraw: 2.1, lookon: 3.1 };
 const OPENING = 1.5;
 const LOST_AFTER = 1.1;
 /** Seconds it leaves the house alone after a hunt, so there is a quiet to break. */
@@ -153,6 +154,15 @@ function listen(state, noise) {
   turnTo(state, 'listen', { noise });
 }
 
+function lookOn(state, dt) {
+  const hunter = state.hunter;
+  if (go(state, hunter.seat, dt) < 0.2) hunter.waited += dt;
+  if (hunter.waited > 0) hunter.yaw = turnToward(hunter.yaw, yawTo(hunter, state.player), 4 * dt);
+  const next = keepsLookingOn(state, dt);
+  if (next === 'come') startChase(state);
+  else if (next === 'go') turnTo(state, 'roam');
+}
+
 const DISTRACTED = ['roam', 'withdraw', 'listen', 'puzzled'];
 
 export function stepHunter(state, dt) {
@@ -166,7 +176,16 @@ export function stepHunter(state, dt) {
     hunter.stun -= dt;
     return;
   }
+  if (hunter.mood === 'lookon') {
+    lookOn(state, dt);
+    return;
+  }
   const leaving = hunter.mood === 'withdraw' && state.t - hunter.since < HEEDLESS;
+  const seat = !leaving && ['roam', 'withdraw'].includes(hunter.mood) ? wantsToLookOn(state) : null;
+  if (seat) {
+    turnTo(state, 'lookon', { seat, lit: 0 });
+    return;
+  }
   if (!leaving && seesYou(state)) startChase(state);
   else if (!leaving && DISTRACTED.includes(hunter.mood)) {
     const noise = hearsYou(state);

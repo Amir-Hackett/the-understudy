@@ -70,6 +70,7 @@ export function waysPast(state) {
   const known = hide ? belief(state, `hide:${hide.place.id}`) : 0;
   return {
     extra: extra.id,
+    gap,
     title: `${name}, ${gap.toFixed(1)} M`,
     shoot: { rounds: extra.shots, enough: state.hasGun && countOf(state, 'live') >= extra.shots, text: `${extra.shots} ROUND${extra.shots > 1 ? 'S' : ''}, AND IT WEARS ${name}` },
     slip: { wide: beside.wide, clear: beside.wide >= gapNeeded(extra.kind), beside, text: beside.wide >= gapNeeded(extra.kind) ? `A GAP OF ${beside.wide.toFixed(1)} M` : `${Math.max(0, beside.wide).toFixed(1)} M IS TOO NARROW` },

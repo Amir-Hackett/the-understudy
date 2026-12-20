@@ -5,6 +5,7 @@ import { openGl } from './render/canvas-gl.js';
 import { makePress } from './render/press.js';
 import { makeOverlay } from './ui/overlay.js';
 import { REPLAYS, playTo } from './rehearsal/replays.js';
+import { makeOrchestra } from './sound/orchestra.js';
 
 const picture = document.getElementById('picture');
 const print = document.getElementById('print');
@@ -19,7 +20,7 @@ function run() {
   const press = makePress(gl);
   const overlay = makeOverlay(print);
   const controls = listen(document.body);
-  const sound = { hear() {}, frame() {} };
+  const sound = makeOrchestra();
   const house = openHouse({ controls, sound });
   const { view } = house;
   window.theShow = Object.assign(house, { paint, playTo });
@@ -34,7 +35,7 @@ function run() {
 
   const replay = REPLAYS[asked.get('replay')];
   if (replay) {
-    house.showReplay((eachStep) => playTo(replay, eachStep), replay.screen);
+    house.showReplay((eachStep) => playTo(replay, eachStep), replay.screen, replay.firstMeeting);
     paint();
     window.replayReady = true;
     return;

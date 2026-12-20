@@ -159,9 +159,8 @@ export function makePress(gl) {
     const s = [view.raw[0], view.raw[4], view.raw[8]];
     const u = [view.raw[1], view.raw[5], view.raw[9]];
     gl.uniform3fv(at.uEye, camera.eye);
-    const right = s.map((v) => (v * tall * width) / height);
-    gl.uniform3fv(at.uAhead, camera.forward.map((v, i) => v - right[i] * camera.slide));
-    gl.uniform3fv(at.uRight, right);
+    gl.uniform3fv(at.uAhead, camera.forward);
+    gl.uniform3fv(at.uRight, s.map((v) => (v * tall * width) / height));
     gl.uniform3fv(at.uUp, u.map((v) => v * tall));
     gl.bindVertexArray(sheet.vao);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -193,7 +192,7 @@ export function makePress(gl) {
     const list = drawList(state, house, figures, rooms, camera);
     const torch = torchNow(state);
     const raw = lookAlong(camera.eye, camera.forward);
-    const view = multiply(perspective(FIELD_OF_VIEW, width / height, NEAR, DISTANT, camera.slide), raw);
+    const view = multiply(perspective(FIELD_OF_VIEW, width / height, NEAR, DISTANT), raw);
     gl.enable(gl.DEPTH_TEST);
     castShadows(list, torch);
     lightScene(state, list, torch, view, camera.eye);

@@ -29,24 +29,24 @@ const LINES = {
 export function makePrompter() {
   const queue = [];
   return {
-    hear(cue, t) {
+    hear(cue) {
       const line = LINES[cue.type]?.(cue);
       if (!line) return;
       if (queue.length > 2) queue.splice(1, queue.length - 2);
-      queue.push({ line, from: null, heard: t });
+      queue.push({ line, from: null });
     },
-    draw(pen, t, wide, high) {
+    /** Moves on to the next line when this one has had its time. */
+    turn(t) {
       const now = queue[0];
       if (!now) return;
       now.from ??= t;
-      const age = t - now.from;
-      if (age > (queue.length > 1 ? STAYS * 0.6 : STAYS)) {
-        queue.shift();
-        return;
-      }
-      const [head, rest, red] = now.line;
-      write(pen, head, wide / 2, high * 0.3, { size: 46, align: 'center', color: red ? INK.red : INK.bone, edge: INK.black, fit: wide * 0.8 });
-      if (rest) write(pen, rest, wide / 2, high * 0.3 + 34, { size: 25, align: 'center', color: INK.bone, edge: INK.black, fit: wide * 0.8 });
+      if (t - now.from > (queue.length > 1 ? STAYS * 0.6 : STAYS)) queue.shift();
+    },
+    draw(pen, wide) {
+      if (!queue[0]) return;
+      const [head, rest, red] = queue[0].line;
+      write(pen, head, 34, 54, { size: 40, color: red ? INK.red : INK.bone, edge: INK.black, fit: wide * 0.44 });
+      if (rest) write(pen, rest, 34, 84, { size: 24, color: INK.bone, edge: INK.black, fit: wide * 0.44 });
     },
     clear: () => { queue.length = 0; },
   };

@@ -38,12 +38,12 @@ export function makeOverlay(canvas) {
     else if (screen === 'book') drawPromptBook(pen, state, wide, high);
     else {
       if (state.player.hiding) slats(pen, wide, high);
-      drawAim(pen, state, wide, high, view.camera.slide);
+      drawAim(pen, state, wide, high);
       const hook = view.meeting || state.t - state.actAt < HOOK_SHOWS || screen === 'paused';
       if (hook) drawHook(pen, wide);
       pen.save();
       if (hook) pen.translate(0, 160);
-      view.prompter.draw(pen, state.t, wide, high);
+      view.prompter.draw(pen, wide);
       pen.restore();
       if (!state.player.hiding) drawReadoutsBelow(pen, state, wide, high, hook);
       if (view.ways) drawWaysPast(pen, view.ways, wide, high);
