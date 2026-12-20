@@ -8,8 +8,10 @@ import { makeMoments } from './keep-moments.js';
 import { savedShow, saveShow } from './save-show.js';
 import { followShoulder, newCamera } from '../render/shoulder-camera.js';
 import { makePrompter } from '../ui/prompter.js';
+import { faceTheRoom } from '../player/face-the-room.js';
 
 const LONGEST_FRAME = 0.1;
+const AIM_REMINDER = 3;
 /** After the first meeting the choices come up only when a costume is this close. */
 const CLOSE = 4.2;
 const around = (n, length) => (n + length) % length;
@@ -62,6 +64,18 @@ export function openHouse({ controls, sound, accountOf }) {
   const again = () => raise(newShow({ billing: view.state.billing, memory: view.state.memoryId, seed: view.state.seed + 1 }));
   const start = () => raise(newShow({ billing: BILLINGS[view.choice.billing].id, memory: MEMORIES[view.choice.memory].id, seed: Math.floor(performance.now() * 7) % 100000 }));
   const flip = (screen) => { view.screen = view.screen === screen ? 'play' : screen; };
+  let remindedAt = -9;
+  /** A click with the revolver lowered fires nothing; say once more how it is raised. */
+  function remindToAim() {
+    const { state } = view;
+    if (!state.hasGun || state.player.aiming || state.player.hiding || clock - remindedAt < AIM_REMINDER) return;
+    remindedAt = clock;
+    view.prompter.hear({ type: 'aim' });
+  }
+  const leaveTheStreet = () => {
+    view.state = behindTheTitle();
+    view.screen = 'title';
+  };
 
   const KEYS = {
     title: {
@@ -70,14 +84,19 @@ export function openHouse({ controls, sound, accountOf }) {
       ArrowRight: () => { view.choice.billing = around(view.choice.billing + 1, BILLINGS.length); },
       ArrowUp: () => { view.choice.memory = around(view.choice.memory - 1, MEMORIES.length); },
       ArrowDown: () => { view.choice.memory = around(view.choice.memory + 1, MEMORIES.length); },
-      KeyL: () => { const saved = savedShow(); if (saved) raise(saved); },
+      KeyL: () => {
+        const saved = savedShow();
+        if (!saved) return;
+        faceTheRoom(saved);
+        raise(saved);
+      },
     },
-    play: { Tab: () => flip('book'), KeyN: () => flip('house'), Escape: () => flip('paused'), KeyP: () => flip('paused') },
+    play: { Click: remindToAim, Tab: () => flip('book'), KeyN: () => flip('house'), Escape: () => flip('paused'), KeyP: () => flip('paused') },
     book: { Tab: () => flip('book'), KeyN: () => flip('house'), Escape: () => flip('book') },
     house: { KeyN: () => flip('house'), Tab: () => flip('book'), Escape: () => flip('house') },
     paused: { Click: () => flip('paused'), KeyP: () => flip('paused'), Enter: () => flip('paused') },
     dead: { Enter: again, Click: again, KeyR: again },
-    escaped: { Enter: () => { view.screen = 'title'; }, Click: () => { view.screen = 'title'; } },
+    escaped: { Enter: leaveTheStreet, Click: leaveTheStreet },
   };
 
   function stepAll(dt) {

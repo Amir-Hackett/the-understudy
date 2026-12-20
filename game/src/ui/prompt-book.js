@@ -3,6 +3,7 @@ import { COSTUMES } from '../data/costumes.js';
 import { PLACES, WORDS } from '../data/pickups.js';
 import { BAG_PLACES } from '../items/bag.js';
 import { wordsFor } from '../hunter/habit-words.js';
+import { KEYS_IN_SHORT } from './key-card.js';
 import { INK, paper, write } from './ink.js';
 
 const LINES_SHOWN = 9;
@@ -54,6 +55,6 @@ export function drawPromptBook(pen, state, wide, high) {
   write(pen, 'THE BAG', r, y + 286, { size: 34, color: INK.black });
   write(pen, 'KEYS 1 TO 8 LEAVE A THING BEHIND', r, y + 312, { size: 20, color: INK.black });
   drawBag(pen, state, r, y + 328, 84);
-  const hints = ['F TORCH   Q BEAM   R LIVE OR BLANK', 'G FLASH PAN   B BANDAGE   T BATTERY', 'C CREEP   SHIFT RUN   V WHISTLE', 'TEACH IT A PLACE. THEN DO NOT BE THERE.'];
-  hints.forEach((hint, i) => write(pen, hint, r, y + 562 + i * 32, { size: 21, color: i === 3 ? INK.red : INK.black, fit: 370 }));
+  const hints = [...KEYS_IN_SHORT, 'TEACH IT A PLACE. THEN DO NOT BE THERE.'];
+  hints.forEach((hint, i) => write(pen, hint, r, y + 536 + i * 28, { size: 20, color: i === hints.length - 1 ? INK.red : INK.black, fit: 370 }));
 }

@@ -26,5 +26,6 @@ export function drawTitle(pen, choice, hasSave, wide, high) {
   write(pen, taught.size ? `${taught.size} habits are in its prompt book already.` : 'Its prompt book is empty.', x, 644, { size: 22, color: INK.ash });
   write(pen, 'ENTER OR CLICK: THE DOORS LOCK BEHIND YOU', x, high - 104, { size: 30, color: INK.red, fit: 560 });
   if (hasSave) write(pen, 'L: GO ON FROM THE LAST KETTLE', x, high - 70, { size: 26, color: INK.bone });
-  write(pen, 'WASD WALK   MOUSE LOOK   E USE   F TORCH   TAB BOOK   N HOUSE   M MUSIC', x, high - 36, { size: 20, color: INK.ash, fit: 560 });
+  write(pen, 'WASD WALK   MOUSE LOOK   E USE   F TORCH   TAB BOOK   N HOUSE', x, high - 40, { size: 20, color: INK.ash, fit: 560 });
+  write(pen, 'HOLD RIGHT MOUSE OR X TO AIM. CLICK TO FIRE   P PAUSE: EVERY KEY', x, high - 14, { size: 20, color: INK.ash, fit: 560 });
 }

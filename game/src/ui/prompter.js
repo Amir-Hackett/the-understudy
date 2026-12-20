@@ -6,6 +6,7 @@ import { WORDS } from '../data/pickups.js';
 import { INK, write } from './ink.js';
 
 const STAYS = 4.2;
+export const AIM_LINE = 'HOLD RIGHT MOUSE OR X TO AIM. CLICK TO FIRE';
 
 const LINES = {
   learned: (c) => [c.belief > 1 ? 'IT IS SURE' : 'IT HAS LEARNED', saidAloud(c.habit, c.belief), true],
@@ -20,7 +21,8 @@ const LINES = {
   lastscene: () => ['ITS STAGE, ITS SCENE', 'HIDE TWICE IN ONE PLACE. BE SOMEWHERE ELSE. PULL THE LINE', true],
   caught: (c) => [`MISSED CUE ${c.count} OF 3`, 'IT WENT WHERE YOU TAUGHT IT TO GO', false],
   curtaincall: () => ['THE SHOW IS OVER', 'THE STREET DOORS ARE OPEN', false],
-  took: (c) => [c.text, '', false],
+  took: (c) => [c.text, c.kind === 'gun' ? AIM_LINE : '', false],
+  aim: () => ['THE REVOLVER IS NOT RAISED', AIM_LINE, true],
   note: (c) => [c.text, '', false],
   kettle: () => ['THE KETTLE STILL WORKS', 'RESTED, AND SAVED', false],
   clang: () => ['THE BREASTPLATE TOOK IT', 'THAT SHOT WAS WASTED', true],
@@ -49,5 +51,7 @@ export function makePrompter() {
       if (rest) write(pen, rest, 34, 84, { size: 24, color: INK.bone, edge: INK.black, fit: wide * 0.44 });
     },
     clear: () => { queue.length = 0; },
+    /** The lines waiting to be said, the one on screen first. */
+    lines: () => queue.map((q) => q.line),
   };
 }

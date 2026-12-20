@@ -8,6 +8,7 @@ import { drawHouseMap } from './house-map.js';
 import { drawPlaybill } from './playbill.js';
 import { drawCurtainCall } from './curtain-call.js';
 import { drawTitle } from './title-bill.js';
+import { drawKeyCard } from './key-card.js';
 import { INK, write } from './ink.js';
 
 const PAGE = { wide: 1280, high: 800 };
@@ -48,7 +49,7 @@ export function makeOverlay(canvas) {
       if (!state.player.hiding) drawReadoutsBelow(pen, state, wide, high, hook);
       if (view.ways && screen !== 'paused') drawWaysPast(pen, view.ways, wide, high);
       drawHand(pen, state, view.ways || state.player.hiding ? null : atHand(state), wide, high);
-      if (screen === 'paused') write(pen, 'INTERVAL. CLICK TO GO ON', wide - 32, high - 40, { size: 52, align: 'right', color: INK.bone, edge: INK.black });
+      if (screen === 'paused') drawKeyCard(pen, wide, high);
     }
   };
 }

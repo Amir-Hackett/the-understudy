@@ -16,7 +16,7 @@ export const REPLAYS = {
   chorus: { billing: 'matinee', memory: 'nothing', seed: 23, habits: { darkIn: 'auditorium' }, stop: (state) => state.t >= 493.99 },
   house: { billing: 'evening', memory: 'nothing', seed: 1, stop: (state) => state.act === 4, screen: 'house' },
   playbill: { billing: 'evening', memory: 'doors', seed: 84, habits: { stubborn: true }, stop: (state) => state.phase === 'dead' },
-  street: { billing: 'evening', memory: 'nothing', seed: 1, stop: (state) => state.phase === 'escaped' },
+  street: { billing: 'evening', memory: 'nothing', seed: 2, stop: (state) => state.phase === 'escaped' },
 };
 
 const LONGEST = 1800;

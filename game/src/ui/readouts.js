@@ -45,6 +45,7 @@ export function drawHand(pen, state, hand, wide, high) {
     const kind = state.extras.find((e) => e.id === player.heldBy)?.kind;
     write(pen, `PULL FREE OF ${COSTUMES[kind]?.name ?? 'IT'}: SPACE`, wide / 2, high * 0.62, { size: 44, align: 'center', color: INK.bone, edge: INK.black });
     bar(pen, wide / 2 - 160, high * 0.62 + 16, 320, 14, player.pull, INK.red);
+    if (countOf(state, 'hook') > 0) write(pen, 'OR H: THE STAGE HOOK FREES YOU AT ONCE', wide / 2, high * 0.62 + 64, { size: 28, align: 'center', color: INK.bone, edge: INK.black });
     return;
   }
   if (!hand) return;
