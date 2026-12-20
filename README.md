@@ -16,7 +16,7 @@ The game is plain JavaScript with a hand-written WebGL 2 renderer. It has no bui
 python3 -m http.server 8080 --bind 127.0.0.1 --directory game
 ```
 
-Then open http://127.0.0.1:8080/ in a desktop browser. WASD walks, the mouse looks, Shift runs and C creeps. E uses or hides, F is the torch, Space pulls free, Tab opens the prompt book, N opens the house map and M turns the music off.
+Then open http://127.0.0.1:8080/ in a desktop browser. WASD walks, the mouse looks, Shift runs and C creeps. E uses or hides, F is the torch, Space pulls free, Tab opens the prompt book, N opens the house map and M turns the music off. Hold the right mouse button or X to aim, then click to fire. P pauses and lists every key.
 
 ---
 
